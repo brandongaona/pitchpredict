@@ -60,6 +60,36 @@ features:
   # labelled experiment (decided 2026-12-17).
   use_market_odds: false
 
+  # --- Point-in-time rules (see docs/features.md) ---
+  # A result becomes usable this long after kickoff (match + stoppage +
+  # delays). With only a date, a result is usable from the next day.
+  match_duration_minutes: 150
+
+  # --- Rolling windows (in matches, spanning season boundaries) ---
+  form_windows: [3, 5, 10]      # points, W/D/L rates, goals
+  stats_window: 10              # shots, corners, conversion, clean sheets
+  venue_window: 10              # last N home (or away) matches
+  enhanced_window: 5            # FPL advanced stats (short history: 2024-25+)
+  weighted_form_halflife: 3     # matches; exponential weighting of points
+  h2h_meetings: 6               # previous meetings between the two clubs
+  congestion_days: 21           # PL matches played in the last N days
+
+  # Matches played without crowds (COVID). Approximate: a few December 2020
+  # matches allowed up to 2,000 fans.
+  behind_closed_doors:
+    start: "2020-06-17"
+    end: "2021-05-17"
+
+  elo:
+    initial_rating: 1500
+    k_factor: 20
+    # Estimated from 2010-11..2021-22 only: home expected score 0.570
+    # -> 400*log10(0.570/0.430) ~= 49 Elo points.
+    home_advantage: 50
+    goal_diff_multiplier: true  # bigger wins move ratings more
+    # Fraction of the distance to the league mean removed at season start.
+    season_regression: 0.0
+
 merge:
   # Source precedence for fields that more than one source provides.
   # Results, dates and core stats: Football-Data first; FPL fills gaps.

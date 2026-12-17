@@ -12,6 +12,7 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 
 - Python: `.venv/Scripts/python.exe` (Windows venv, Python 3.13)
 - Pipeline: `python -m src.data.pipeline [--skip-download|--force-download]`
+- Features: `python -m src.features.build`
 - Tests: `python -m pytest -q`
 - Run modules from the repo root with `python -m src....`. Imports use the `src.` prefix.
 
@@ -35,4 +36,6 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - `src/data/football_data.py`, `src/data/fpl.py`, `src/data/kaggle.py`: per-source loaders
 - `src/data/merge.py`: join on (season, home_team, away_team); splits completed matches from upcoming fixtures
 - `src/data/quality.py`, `src/data/validation.py`: reports and checks
-- `docs/data_dictionary.md`, `docs/data_sources.md`: keep these updated whenever the schema changes
+- `src/features/timeline.py`: the ONLY place results are fed to feature code (point-in-time rule). New features = a new processor plugged into `build.py`, never a separate code path
+- `src/features/feature_sets.py`: every feature must belong to exactly one group
+- `docs/data_dictionary.md`, `docs/data_sources.md`, `docs/features.md`: keep these updated whenever the schema changes
