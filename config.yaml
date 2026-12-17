@@ -1,0 +1,69 @@
+# PitchPredict configuration.
+# All paths are relative to the project root.
+
+paths:
+  raw_football_data: data/raw/football_data
+  raw_fpl: data/raw/fpl_core_insights
+  raw_kaggle: data/raw/kaggle
+  interim: data/interim
+  processed: data/processed
+  reports: reports
+  manifest: data/raw/download_manifest.json
+
+seasons:
+  # Season start years, inclusive. 2010 -> 2010/11.
+  first_start_year: 2010
+  last_start_year: 2026
+
+football_data:
+  base_url: https://www.football-data.co.uk/mmz4281
+  league_code: E0            # E0 = English Premier League
+  # Kickoff times in Football-Data CSVs are UK local time.
+  source_timezone: Europe/London
+
+fpl_core_insights:
+  raw_base_url: https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data
+  # Layout differs by season, so each season declares its own file layout.
+  seasons:
+    "2024-2025":
+      layout: single_file
+      matches: matches/matches.csv
+      teams: teams/teams.csv
+    "2025-2026":
+      layout: per_gameweek
+      matches: "By Tournament/Premier League/GW{gw}/matches.csv"
+      teams: teams.csv
+    "2026-2027":
+      layout: per_gameweek
+      matches: "By Tournament/Premier League/GW{gw}/matches.csv"
+      teams: teams.csv
+  gameweeks: 38
+  # FPL kickoff_time values are UTC (with or without an explicit offset).
+  source_timezone: UTC
+
+kaggle:
+  # Optional cross-check source. Anonymous download currently works; if it
+  # stops working, download manually (see docs/data_sources.md).
+  enabled: true
+  download_url: https://www.kaggle.com/api/v1/datasets/download/marcohuiii/english-premier-league-epl-match-data-2000-2025
+  filename: epl_final.csv
+
+download:
+  timeout_seconds: 30
+  # Completed seasons are cached forever. The current (in-progress) season
+  # is re-downloaded when its cached copy is older than this.
+  current_season_max_age_hours: 12
+
+features:
+  # Betting odds are a BENCHMARK ONLY for the core model: they are never
+  # model inputs unless this flag is turned on for a separate, clearly
+  # labelled experiment (decided 2026-12-17).
+  use_market_odds: false
+
+merge:
+  # Source precedence for fields that more than one source provides.
+  # Results, dates and core stats: Football-Data first; FPL fills gaps.
+  result_precedence: [football_data, fpl_core_insights]
+  # Max allowed difference in match date between sources before a match
+  # pair is flagged as a conflict.
+  max_date_diff_days: 1

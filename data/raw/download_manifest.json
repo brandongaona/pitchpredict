@@ -1,0 +1,590 @@
+{
+  "data/raw/football_data/EPL_2010_2011.csv": {
+    "bytes": 106586,
+    "downloaded_at": "2026-12-17T18:41:04+00:00",
+    "sha256": "8f5d37651aca8498d8041088835e3a734b79e2fcc34f66ca8516c650970810ce",
+    "url": "https://www.football-data.co.uk/mmz4281/1011/E0.csv"
+  },
+  "data/raw/football_data/EPL_2011_2012.csv": {
+    "bytes": 106303,
+    "downloaded_at": "2026-12-17T18:41:05+00:00",
+    "sha256": "6cdb9963c311ca2e7d07eb429df721a2593cbd9c9fec55b9af82bca1a457b987",
+    "url": "https://www.football-data.co.uk/mmz4281/1112/E0.csv"
+  },
+  "data/raw/football_data/EPL_2012_2013.csv": {
+    "bytes": 113085,
+    "downloaded_at": "2026-12-17T18:41:06+00:00",
+    "sha256": "1df561d34a9b79ff8cb1fccd4fd279d183e74cd871063a307ecf18f01e0d622f",
+    "url": "https://www.football-data.co.uk/mmz4281/1213/E0.csv"
+  },
+  "data/raw/football_data/EPL_2013_2014.csv": {
+    "bytes": 103642,
+    "downloaded_at": "2026-12-17T18:41:08+00:00",
+    "sha256": "3cf16078fde2e0e6c6cb07ebdb20ca98d1a755c9508a18bbeb4ad6837fad2b42",
+    "url": "https://www.football-data.co.uk/mmz4281/1314/E0.csv"
+  },
+  "data/raw/football_data/EPL_2014_2015.csv": {
+    "bytes": 100899,
+    "downloaded_at": "2026-12-17T18:41:09+00:00",
+    "sha256": "76b7858051ff6b17f46f49f26fdc70c1f29537270492606f5cc63d67fad5d149",
+    "url": "https://www.football-data.co.uk/mmz4281/1415/E0.csv"
+  },
+  "data/raw/football_data/EPL_2015_2016.csv": {
+    "bytes": 100656,
+    "downloaded_at": "2026-12-17T18:41:10+00:00",
+    "sha256": "bd3502a18c38a1597fd9af62e2366b4015006d3528dd4d18b311bd6237bbc085",
+    "url": "https://www.football-data.co.uk/mmz4281/1516/E0.csv"
+  },
+  "data/raw/football_data/EPL_2016_2017.csv": {
+    "bytes": 99990,
+    "downloaded_at": "2026-12-17T18:41:11+00:00",
+    "sha256": "9625a7652b5f98fbd3e2e4d378c851fc246693f3343e34a72428d5b6e864d3e0",
+    "url": "https://www.football-data.co.uk/mmz4281/1617/E0.csv"
+  },
+  "data/raw/football_data/EPL_2017_2018.csv": {
+    "bytes": 100734,
+    "downloaded_at": "2026-12-17T18:41:13+00:00",
+    "sha256": "4f3389365ef3f7ac966764ed8ba67cf3b79f5aebed18dd224099c4b2c98bc67b",
+    "url": "https://www.football-data.co.uk/mmz4281/1718/E0.csv"
+  },
+  "data/raw/football_data/EPL_2018_2019.csv": {
+    "bytes": 96144,
+    "downloaded_at": "2026-12-17T18:41:14+00:00",
+    "sha256": "7c096b3c2ecd54c6993d22eeea73450c2bde11e3457238b226b8f43c62dfc35e",
+    "url": "https://www.football-data.co.uk/mmz4281/1819/E0.csv"
+  },
+  "data/raw/football_data/EPL_2019_2020.csv": {
+    "bytes": 175475,
+    "downloaded_at": "2026-12-17T18:41:15+00:00",
+    "sha256": "100037618b94f94057400bb02bf6bac4ef74ddaa58cde4b38370839c39caee61",
+    "url": "https://www.football-data.co.uk/mmz4281/1920/E0.csv"
+  },
+  "data/raw/football_data/EPL_2020_2021.csv": {
+    "bytes": 175815,
+    "downloaded_at": "2026-12-17T18:41:16+00:00",
+    "sha256": "5afe63f69401457b8354eaacee24f9a3e520b3c3af6329564a9783e20d789c62",
+    "url": "https://www.football-data.co.uk/mmz4281/2021/E0.csv"
+  },
+  "data/raw/football_data/EPL_2021_2022.csv": {
+    "bytes": 175363,
+    "downloaded_at": "2026-12-17T18:41:18+00:00",
+    "sha256": "335afcbabeb2939fa10ab39ba3e8215072d0b577cb8d0705c1e44c56e934e703",
+    "url": "https://www.football-data.co.uk/mmz4281/2122/E0.csv"
+  },
+  "data/raw/football_data/EPL_2022_2023.csv": {
+    "bytes": 176180,
+    "downloaded_at": "2026-12-17T18:41:19+00:00",
+    "sha256": "8442792d3b614c94ea3cf381bd2736805889cc1713169035368fff19c3d02380",
+    "url": "https://www.football-data.co.uk/mmz4281/2223/E0.csv"
+  },
+  "data/raw/football_data/EPL_2023_2024.csv": {
+    "bytes": 172196,
+    "downloaded_at": "2026-12-17T18:41:20+00:00",
+    "sha256": "b2e057b0ed959f198b0f63d2391c01239f3608e6de5db68edab3f88e04d07ff3",
+    "url": "https://www.football-data.co.uk/mmz4281/2324/E0.csv"
+  },
+  "data/raw/football_data/EPL_2024_2025.csv": {
+    "bytes": 197110,
+    "downloaded_at": "2026-12-17T18:41:22+00:00",
+    "sha256": "d0c8ce4a96d886cf60cf101f570f4a3893844226f91c7bd769eb568c49edbfa4",
+    "url": "https://www.football-data.co.uk/mmz4281/2425/E0.csv"
+  },
+  "data/raw/football_data/EPL_2025_2026.csv": {
+    "bytes": 203438,
+    "downloaded_at": "2026-12-17T18:41:23+00:00",
+    "sha256": "3e3a8352f9ada6789c508d6ca184424421fed56a30400904a4a327c583407e62",
+    "url": "https://www.football-data.co.uk/mmz4281/2526/E0.csv"
+  },
+  "data/raw/football_data/EPL_2026_2027.csv": {
+    "bytes": 73404,
+    "downloaded_at": "2026-12-17T18:41:24+00:00",
+    "sha256": "945f5a52692e63ecbb6eb228ef0678b9302571b8328674b7c0d56b4be224a610",
+    "url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
+  },
+  "data/raw/fpl_core_insights/2024-2025/matches/matches.csv": {
+    "bytes": 163575,
+    "downloaded_at": "2026-12-17T18:41:25+00:00",
+    "sha256": "32dc2752de7c50c58fc03df268391af9243a6f7893b49ac96ae1ac314bb166dd",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2024-2025/matches/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2024-2025/teams/teams.csv": {
+    "bytes": 1363,
+    "downloaded_at": "2026-12-17T18:41:25+00:00",
+    "sha256": "0ccbb0191e810b9955f60ac8b7d65fe0a9d545af5f7308a6e5eaf6a2349bb4d9",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2024-2025/teams/teams.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW1/matches.csv": {
+    "bytes": 7926,
+    "downloaded_at": "2026-12-17T18:41:25+00:00",
+    "sha256": "5549d2572a5e77faff51c713c23df73b1196a432db2376c450ec290d27cdbf9e",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW1/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW10/matches.csv": {
+    "bytes": 7922,
+    "downloaded_at": "2026-12-17T18:41:28+00:00",
+    "sha256": "741ce25519abd3deb69668e44ff7096e6e751154e28430d91e3393c5ce84f097",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW10/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW11/matches.csv": {
+    "bytes": 7931,
+    "downloaded_at": "2026-12-17T18:41:28+00:00",
+    "sha256": "206ce02f820ee1c2ef7f17887337b3b06733a49dd5cf1df74bf529d2f175e2cb",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW11/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW12/matches.csv": {
+    "bytes": 7939,
+    "downloaded_at": "2026-12-17T18:41:28+00:00",
+    "sha256": "cbae95721d2718f5941547831abd6770b13a47fb3bf59314a9795282e6c6d40d",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW12/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW13/matches.csv": {
+    "bytes": 7941,
+    "downloaded_at": "2026-12-17T18:41:29+00:00",
+    "sha256": "d7ccb8bad05a3de7c9ee42d03368ae303ae91a205f6b7e318bda4f232e853462",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW13/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW14/matches.csv": {
+    "bytes": 7948,
+    "downloaded_at": "2026-12-17T18:41:29+00:00",
+    "sha256": "5109c1665a9c3c6dd50a6fe224dc8f4483f9e7257ac58b00bd7d6f6cb140b0fc",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW14/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW15/matches.csv": {
+    "bytes": 7936,
+    "downloaded_at": "2026-12-17T18:41:29+00:00",
+    "sha256": "a2d9ae0c6effe2d34d32c4515b0cae2f3fa2702b27fe189f669335b15f062542",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW15/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW16/matches.csv": {
+    "bytes": 7930,
+    "downloaded_at": "2026-12-17T18:41:29+00:00",
+    "sha256": "ed77a51a517735946f2dd36f6debcc0550693a97b95ec3f7157fb913fbfecbd6",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW16/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW17/matches.csv": {
+    "bytes": 7935,
+    "downloaded_at": "2026-12-17T18:41:30+00:00",
+    "sha256": "1767be9305727f851be5e6b67cd8495b5cd8b0f0e43a8ec3a1db8d7814e193c9",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW17/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW18/matches.csv": {
+    "bytes": 7935,
+    "downloaded_at": "2026-12-17T18:41:30+00:00",
+    "sha256": "9696f26d09394a74b0265e1be7bbca0c10b8069f98d71deb3bc02bd029af5819",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW18/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW19/matches.csv": {
+    "bytes": 7945,
+    "downloaded_at": "2026-12-17T18:41:30+00:00",
+    "sha256": "ddbdc5e6c06a2a86616f5ab42ed6cb014f70c4e5d32061705c35547ddcf0c52b",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW19/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW2/matches.csv": {
+    "bytes": 7913,
+    "downloaded_at": "2026-12-17T18:41:26+00:00",
+    "sha256": "1ed769e2fcaecd6728bc77baf189cfb1631fd62cb7ad6eaa39345fc3f438652a",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW2/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW20/matches.csv": {
+    "bytes": 7926,
+    "downloaded_at": "2026-12-17T18:41:30+00:00",
+    "sha256": "3248f45151951ff44159e02721b6af6adea95449dfe215cd4507d03e4b933d4d",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW20/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW21/matches.csv": {
+    "bytes": 7939,
+    "downloaded_at": "2026-12-17T18:41:31+00:00",
+    "sha256": "01e3e82c627ccf32857834db53c0e960cd9021ae46e1eb15eafeb9f74258e24d",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW21/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW22/matches.csv": {
+    "bytes": 7938,
+    "downloaded_at": "2026-12-17T18:41:31+00:00",
+    "sha256": "b3be587273d9565f458de306bff41e8001e83a8d95e58bb60f349bd463bddbbb",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW22/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW23/matches.csv": {
+    "bytes": 7942,
+    "downloaded_at": "2026-12-17T18:41:31+00:00",
+    "sha256": "eefeedfff43f4971410421dbebfd04a52f29cdec2cb3ae9a68da056d0ccf3f17",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW23/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW24/matches.csv": {
+    "bytes": 7942,
+    "downloaded_at": "2026-12-17T18:41:32+00:00",
+    "sha256": "20c977cc9db95e374872a82e65c2800bd30b24ef291fa57a8419492cfecd0de1",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW24/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW25/matches.csv": {
+    "bytes": 7949,
+    "downloaded_at": "2026-12-17T18:41:32+00:00",
+    "sha256": "674b73371fece1d4421256dcf570c939bf5e19d24cbdc247a352290b3f0571ac",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW25/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW26/matches.csv": {
+    "bytes": 8558,
+    "downloaded_at": "2026-12-17T18:41:32+00:00",
+    "sha256": "8d55cd022736d6d0685b9e684b4866f6c9e0f18b7271d6c96c0c9d1eeb2c8d05",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW26/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW27/matches.csv": {
+    "bytes": 7947,
+    "downloaded_at": "2026-12-17T18:41:32+00:00",
+    "sha256": "e3a9f5044395ef1316dfc2a8afcc156431772ae8af5c7787eaeca713b03032ed",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW27/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW28/matches.csv": {
+    "bytes": 7959,
+    "downloaded_at": "2026-12-17T18:41:33+00:00",
+    "sha256": "ea4889d3ef620ff7d328f4c7b4954c07ba7a3df4a0b1877b0ac3364ee5b2575b",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW28/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW29/matches.csv": {
+    "bytes": 7923,
+    "downloaded_at": "2026-12-17T18:41:33+00:00",
+    "sha256": "20000ecf5ccda29823abf0dce76c02762fb043e4f2e895d17e921c5a3a87c6f3",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW29/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW3/matches.csv": {
+    "bytes": 7929,
+    "downloaded_at": "2026-12-17T18:41:26+00:00",
+    "sha256": "249cadaaa3201c0171618f55d01bbb0363d76142189acacc8357abd63d329a16",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW3/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW30/matches.csv": {
+    "bytes": 7934,
+    "downloaded_at": "2026-12-17T18:41:33+00:00",
+    "sha256": "983fd004198ec391df58f63709a937cdaf4d28ddcde19666da8870bef677c678",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW30/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW31/matches.csv": {
+    "bytes": 6729,
+    "downloaded_at": "2026-12-17T18:41:33+00:00",
+    "sha256": "7d5d7c2255e9f029489943c614c78e9987eb8e5ec3ac64bcd329becae54368e3",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW31/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW32/matches.csv": {
+    "bytes": 7953,
+    "downloaded_at": "2026-12-17T18:41:34+00:00",
+    "sha256": "d9754d7183cf5ae3dac76cc7928dcfbe9efcfffcbbd8704c0154949ba6632176",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW32/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW33/matches.csv": {
+    "bytes": 9748,
+    "downloaded_at": "2026-12-17T18:41:34+00:00",
+    "sha256": "a1eb6195bbe9ea57912c1b043d11886774add6aa4f937418537e211484b1383c",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW33/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW34/matches.csv": {
+    "bytes": 6133,
+    "downloaded_at": "2026-12-17T18:41:34+00:00",
+    "sha256": "e38aacf1c8ecf7f2ebc520d25ce2e820cb1639560bbb30d5488c48d6df652848",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW34/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW35/matches.csv": {
+    "bytes": 7948,
+    "downloaded_at": "2026-12-17T18:41:34+00:00",
+    "sha256": "2603d16765786bf60a476d50a165e3a356ef7a64eefb825f848369788b8e2d60",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW35/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW36/matches.csv": {
+    "bytes": 8539,
+    "downloaded_at": "2026-12-17T18:41:35+00:00",
+    "sha256": "8e788cb4bf377487d7cdd2cbb7a66b7f28d5256078635692f992c27e0fe4a0e7",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW36/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW37/matches.csv": {
+    "bytes": 7947,
+    "downloaded_at": "2026-12-17T18:41:35+00:00",
+    "sha256": "fa31ff7fd0ef5481e1fa1addef722e3271d83824ffec93c62fa6b704620e8478",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW37/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW38/matches.csv": {
+    "bytes": 7954,
+    "downloaded_at": "2026-12-17T18:41:36+00:00",
+    "sha256": "840942f10839da6bbe29331b8f09638ae1d25ff8322ad02dfec74566511270e9",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW38/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW4/matches.csv": {
+    "bytes": 7921,
+    "downloaded_at": "2026-12-17T18:41:26+00:00",
+    "sha256": "7063fe7ddfa9ae4211f2ab5bd0dd796aea732a8b786589517db6ec8d274b3a4a",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW4/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW5/matches.csv": {
+    "bytes": 7933,
+    "downloaded_at": "2026-12-17T18:41:26+00:00",
+    "sha256": "6f1b60a34f196224fcb4975f21d5c89996a999914689b16432981fc57ab24352",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW5/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW6/matches.csv": {
+    "bytes": 7940,
+    "downloaded_at": "2026-12-17T18:41:27+00:00",
+    "sha256": "3b134055a9b7b80a32d220b861d9f9a8e9ffad661057b856530b08b7869bfec2",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW6/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW7/matches.csv": {
+    "bytes": 7927,
+    "downloaded_at": "2026-12-17T18:41:27+00:00",
+    "sha256": "af487fa4e2ec16c4323eea2505c3930c6ad06e4716d9844f0c65a2117d0ad823",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW7/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW8/matches.csv": {
+    "bytes": 7938,
+    "downloaded_at": "2026-12-17T18:41:27+00:00",
+    "sha256": "1d0930b113c8ce07d963f978f170c800b2e07253e8ec38c83118d6638811cc97",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW8/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/By Tournament/Premier League/GW9/matches.csv": {
+    "bytes": 7931,
+    "downloaded_at": "2026-12-17T18:41:28+00:00",
+    "sha256": "0aeb07c2e8c8cbb433faf3d37f48f4c837dc09d6a2bbd26b1d1d05942be718b5",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/By%20Tournament/Premier%20League/GW9/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2025-2026/teams.csv": {
+    "bytes": 1628,
+    "downloaded_at": "2026-12-17T18:41:25+00:00",
+    "sha256": "8bf02fae3e246d6540a925ff4c1011d9656a8dad20ec19545dbfefb741cb93ce",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2025-2026/teams.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW1/matches.csv": {
+    "bytes": 8205,
+    "downloaded_at": "2026-12-17T18:41:37+00:00",
+    "sha256": "bea77c1613445eadfcacb2ce5b9ea8673db53032c931e4d38d080c24b818afcb",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW1/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW10/matches.csv": {
+    "bytes": 8107,
+    "downloaded_at": "2026-12-17T18:41:41+00:00",
+    "sha256": "1834a543ca51ebaa92ad01fbd05da8ef2c81aa58e7a65307fa43e568061e6514",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW10/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW11/matches.csv": {
+    "bytes": 8108,
+    "downloaded_at": "2026-12-17T18:41:42+00:00",
+    "sha256": "7e3b227791e24223c2045d38aee506ada258d22c449e555cb187decb7b4e10be",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW11/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW12/matches.csv": {
+    "bytes": 8118,
+    "downloaded_at": "2026-12-17T18:41:42+00:00",
+    "sha256": "c58fa71bdb9d7acfd54c958f830c261ff30efb13ec8016b9d24ef94e5cd8e692",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW12/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW13/matches.csv": {
+    "bytes": 8113,
+    "downloaded_at": "2026-12-17T18:41:43+00:00",
+    "sha256": "ae80e0385ef90f42fe7cb941d7496a0a47a935e4cd3b1c4c340954d336d4c149",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW13/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW14/matches.csv": {
+    "bytes": 8118,
+    "downloaded_at": "2026-12-17T18:41:43+00:00",
+    "sha256": "042909b104fe29c97610a16b165a62e51e2d4bf4925a1edb51a718894b2b9b3a",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW14/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW15/matches.csv": {
+    "bytes": 8116,
+    "downloaded_at": "2026-12-17T18:41:44+00:00",
+    "sha256": "f262f6ba0169ec0d1ed513b2295fa0bd941ca308b29700916b0105abf82a24ee",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW15/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW16/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:45+00:00",
+    "sha256": "6285840916e7ccff3abeb9a0cff958de1a046002e31322ad38d7c7de65992a46",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW16/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW17/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:45+00:00",
+    "sha256": "e4be7f01552483b748cadc40f74daccb00ddce5e3db15d0d75708b2339f23d09",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW17/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW18/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:45+00:00",
+    "sha256": "97b626e6fde38b5ca6fa3b26ece0ac0b3f0038fcbae70f47a4e1e9e2c1bb2a03",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW18/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW19/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:46+00:00",
+    "sha256": "422e2b4f35cbc3854033846d000a366c96d3572c36e35e0245a72d43bd7c125d",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW19/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW2/matches.csv": {
+    "bytes": 8213,
+    "downloaded_at": "2026-12-17T18:41:37+00:00",
+    "sha256": "1c5291e0939e48a8a298f86f5194abc2e8b6026733d4262db1458a02b9c72359",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW2/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW20/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:47+00:00",
+    "sha256": "2ad53bafbed103cbb261c3acfddaaa0348423c9a56222117d2f9fe876b3ea2fe",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW20/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW21/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:47+00:00",
+    "sha256": "3efee7b7d03ea4275fbc029d3bff378a7d1e6c5d49b6c56cbd193a3ce7d09244",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW21/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW22/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:48+00:00",
+    "sha256": "9cb9e0d03e6e1adc902c234348f5e901e668ffd8475d918516d53a91377368d1",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW22/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW23/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:48+00:00",
+    "sha256": "e9cefb456cacf273bcb29db78e7ef75a7efa27776500022f1600d47211ed2b88",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW23/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW24/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:49+00:00",
+    "sha256": "64d90591f5a6b47257c1a9440904b08b8e9dcbc912d51f158b76a6158cc3adc2",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW24/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW25/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:49+00:00",
+    "sha256": "ed54bf16d80616520d50dfb05bd5817c41d282259ce7cfd88c3331b8c47ba844",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW25/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW26/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:50+00:00",
+    "sha256": "1a7be452e74298c70810b113bf3b43f8013ea6b17c03b3294ea06c9982dbb224",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW26/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW27/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:50+00:00",
+    "sha256": "1f51ba9e5677d848dc9ed40e169133658fda29edf9605e7af434a17401658798",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW27/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW28/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:51+00:00",
+    "sha256": "57b0fc5d7be695e735987f674d7b35460920fce440bb766da71d814450b14c71",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW28/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW29/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:51+00:00",
+    "sha256": "19bf22b6a91606a22fc81692359565076e84c941bc1f09785fe55602e276dbd4",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW29/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW3/matches.csv": {
+    "bytes": 8095,
+    "downloaded_at": "2026-12-17T18:41:38+00:00",
+    "sha256": "703c009fbb044d349c6879231744b6db957bad05812c7b26d3ad60ab75056d3f",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW3/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW30/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:52+00:00",
+    "sha256": "5b086c893f702ba8ddb5c88451fd33fd3cbbc24f876da4270292e7cef2a40140",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW30/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW31/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:53+00:00",
+    "sha256": "fe3a21835620f516a8e51581851d9fca61d7ff0073c87d68133774bd93b237ad",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW31/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW32/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:53+00:00",
+    "sha256": "63b5c138e88bd74f625ad738dc80a3d3548d2674ab52d107d133b844258b585d",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW32/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW33/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:54+00:00",
+    "sha256": "3ae0595e8cf0e783e6cae2792fbf59c25892617449db0449f2674b657ed24bf9",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW33/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW34/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:55+00:00",
+    "sha256": "2bb873579d443d074ed2aeba7c7205bca5471e6d0b5d653b2b8bedddfe2e47ee",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW34/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW35/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:55+00:00",
+    "sha256": "e5859466a5394621bf91ee5a4d9ae147ac81e468e4404b2c10187667dc4b1399",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW35/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW36/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:56+00:00",
+    "sha256": "11b7b3df091701fe698c4136559e9290ed02460c2f2becb5eed454ff4198f655",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW36/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW37/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:57+00:00",
+    "sha256": "4a7bb1dd2cecb1755a0b0d5ea57297e6e9b5a8c51aed03458bd8ffb4fdf75795",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW37/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW38/matches.csv": {
+    "bytes": 4866,
+    "downloaded_at": "2026-12-17T18:41:57+00:00",
+    "sha256": "9d81223a61b76f4158b5bd9303dd642246f4f570bce43c3a8debfb2d05eaf274",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW38/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW4/matches.csv": {
+    "bytes": 8096,
+    "downloaded_at": "2026-12-17T18:41:38+00:00",
+    "sha256": "034353b9837677b1c5252e1f32b11268c41aa7f44eaa21da0cf5405d084ff505",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW4/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW5/matches.csv": {
+    "bytes": 8118,
+    "downloaded_at": "2026-12-17T18:41:39+00:00",
+    "sha256": "f769b0a56a6565753536b00f20a06df0f3b1726a5826bbbb3272b8fab4840478",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW5/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW6/matches.csv": {
+    "bytes": 8101,
+    "downloaded_at": "2026-12-17T18:41:39+00:00",
+    "sha256": "dba6aa6e9a5213c93b15bc12159350f62f80bdd206449a3899605d988ac0b030",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW6/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW7/matches.csv": {
+    "bytes": 8092,
+    "downloaded_at": "2026-12-17T18:41:40+00:00",
+    "sha256": "2826a21a008bd3a02bd6d568c86dcb81fc7bf16c1dc5fa15384677ca3cea519d",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW7/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW8/matches.csv": {
+    "bytes": 8105,
+    "downloaded_at": "2026-12-17T18:41:40+00:00",
+    "sha256": "19f9a4f46957bfb3e6f6fa7dc174527599b162faba1eec6867c9da8bf0e70e22",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW8/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/By Tournament/Premier League/GW9/matches.csv": {
+    "bytes": 8103,
+    "downloaded_at": "2026-12-17T18:41:41+00:00",
+    "sha256": "ab5aff8ff3788adce1e68123715815de1c5e82f568793d1bf060831db2e0388c",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/By%20Tournament/Premier%20League/GW9/matches.csv"
+  },
+  "data/raw/fpl_core_insights/2026-2027/teams.csv": {
+    "bytes": 926,
+    "downloaded_at": "2026-12-17T18:41:36+00:00",
+    "sha256": "e214b8fd1822c40d9b6abf3b45d76ac13eb4ac3376c422b2e48a3aa72734dd4e",
+    "url": "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/2026-2027/teams.csv"
+  },
+  "data/raw/kaggle/epl_match_data_2000_2025.zip": {
+    "bytes": 156260,
+    "downloaded_at": "2026-12-17T18:41:03+00:00",
+    "sha256": "efd28bd42dca85974086b6a2344dead000d38e4566534cc7ea290ac29ddfbc62",
+    "url": "https://www.kaggle.com/api/v1/datasets/download/marcohuiii/english-premier-league-epl-match-data-2000-2025"
+  }
+}

@@ -1,0 +1,38 @@
+# CLAUDE.md
+
+Guidance for AI assistants working in this repository.
+
+## Project
+
+PitchPredict predicts EPL match outcomes as probabilities (0 = away win, 1 = draw, 2 = home win). The owner is a CS/Math student building a portfolio project: explain important technical and mathematical choices, and keep the code simple.
+
+Work proceeds in phases (see README). Do not start a phase until the previous one is validated and the owner agrees.
+
+## Commands
+
+- Python: `.venv/Scripts/python.exe` (Windows venv, Python 3.13)
+- Pipeline: `python -m src.data.pipeline [--skip-download|--force-download]`
+- Tests: `python -m pytest -q`
+- Run modules from the repo root with `python -m src....`. Imports use the `src.` prefix.
+
+## Rules
+
+- **No leakage:** a match's features may only use data from strictly before its kickoff. When `kickoff_time_known` is false, treat all matches on the same date as simultaneous. Never use a match's own stats, result or final standings as its features. The `fpl_*_elo` columns are not safe features.
+- **Never shuffle** match data. Splits are chronological. The test set (2024-25, 2025-26) is never used for tuning, calibration or feature selection.
+- **Missing stays NA.** Never fill missing statistics with zero.
+- **Team names** go through `src/data/teams.py`. Unknown names must raise an error, never pass through silently.
+- **Source precedence:** Football-Data > FPL Core Insights. Kaggle is used only for cross-checking. Log conflicts; don't silently overwrite.
+- **Betting odds (`odds_*`) are benchmark only.** Never use them as model features unless `features.use_market_odds` is true for a separate, clearly labelled experiment.
+- Raw files in `data/raw/` are stored exactly as downloaded. Don't edit them.
+- Never commit raw data (`data/raw/` is git-ignored except the manifest), processed data, credentials, or trained models.
+- Settings belong in `config.yaml`, not hard-coded.
+- Don't fabricate metrics. Report only numbers produced by running code.
+- Don't push to GitHub without the owner's approval.
+
+## Layout
+
+- `src/data/download.py`: cached downloads plus `data/raw/download_manifest.json`
+- `src/data/football_data.py`, `src/data/fpl.py`, `src/data/kaggle.py`: per-source loaders
+- `src/data/merge.py`: join on (season, home_team, away_team); splits completed matches from upcoming fixtures
+- `src/data/quality.py`, `src/data/validation.py`: reports and checks
+- `docs/data_dictionary.md`, `docs/data_sources.md`: keep these updated whenever the schema changes

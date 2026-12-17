@@ -1,0 +1,56 @@
+{
+  "completed_matches": 6230,
+  "unique_match_ids": 6230,
+  "seasons": [
+    "2010-2011",
+    "2011-2012",
+    "2012-2013",
+    "2013-2014",
+    "2014-2015",
+    "2015-2016",
+    "2016-2017",
+    "2017-2018",
+    "2018-2019",
+    "2019-2020",
+    "2020-2021",
+    "2021-2022",
+    "2022-2023",
+    "2023-2024",
+    "2024-2025",
+    "2025-2026",
+    "2026-2027"
+  ],
+  "first_match_date": "2010-08-14",
+  "last_match_date": "2026-12-14",
+  "teams": 42,
+  "duplicate_rows": 0,
+  "results_by_source": {
+    "football_data": 6230
+  },
+  "matches_with_fpl_stats": 904,
+  "upcoming_fixtures": 230,
+  "next_fixture_utc": "2026-12-19 12:30:00+00:00",
+  "source_conflicts": {
+    "score_mismatch": 6,
+    "kickoff_time_mismatch": 4
+  },
+  "outcome_distribution": {
+    "away_win": {
+      "count": 1929,
+      "share": 0.3096
+    },
+    "draw": {
+      "count": 1518,
+      "share": 0.2437
+    },
+    "home_win": {
+      "count": 2783,
+      "share": 0.4467
+    }
+  },
+  "kaggle_cross_check": {
+    "matches_compared": 5670,
+    "score_disagreements": 0,
+    "date_disagreements": 0
+  }
+}

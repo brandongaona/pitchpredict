@@ -1,0 +1,11 @@
+conflict,season,home_team,away_team,match_date,kickoff_utc,fpl_kickoff_utc,home_goals,away_goals,fpl_home_goals,fpl_away_goals,fpl_finished,resolution
+score_mismatch,2024-2025,Arsenal,Newcastle,2025-05-18,2025-05-18 15:30:00+00:00,2025-05-18 15:30:00+00:00,1,0,0,0,True,football_data score kept
+score_mismatch,2024-2025,Chelsea,Liverpool,2025-05-04,2025-05-04 15:30:00+00:00,2025-05-04 15:30:00+00:00,3,1,1,0,True,football_data score kept
+score_mismatch,2024-2025,Leicester,Liverpool,2025-04-20,2025-04-20 15:30:00+00:00,2025-04-20 15:30:00+00:00,0,1,0,0,True,football_data score kept
+score_mismatch,2024-2025,Liverpool,Arsenal,2025-05-11,2025-05-11 15:30:00+00:00,2025-05-11 15:30:00+00:00,2,2,2,0,True,football_data score kept
+score_mismatch,2024-2025,Newcastle,Man United,2025-04-13,2025-04-13 15:30:00+00:00,2025-04-13 15:30:00+00:00,4,1,1,1,True,football_data score kept
+score_mismatch,2025-2026,Liverpool,Man United,2025-10-19,2025-10-19 15:30:00+00:00,2025-10-19 15:30:00+00:00,1,2,0,1,True,football_data score kept
+kickoff_time_mismatch,2024-2025,Ipswich,Everton,2024-10-19,2024-10-19 14:00:00+00:00,2024-10-19 14:15:00+00:00,0,2,0,2,True,football_data kickoff kept
+kickoff_time_mismatch,2024-2025,Newcastle,Crystal Palace,2025-04-16,2025-04-16 18:30:00+00:00,2025-04-16 11:30:00+00:00,5,0,5,0,True,football_data kickoff kept
+kickoff_time_mismatch,2025-2026,Brighton,Liverpool,2026-03-21,2026-03-21 12:30:00+00:00,2026-03-21 12:45:00+00:00,2,1,2,1,True,football_data kickoff kept
+kickoff_time_mismatch,2025-2026,Crystal Palace,Burnley,2026-02-11,2026-02-11 19:30:00+00:00,2026-02-11 19:40:00+00:00,2,3,2,3,True,football_data kickoff kept
