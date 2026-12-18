@@ -15,6 +15,7 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - Features: `python -m src.features.build`
 - Models: `python -m src.models.train`
 - Predict: `python -m src.predict.predict`; forward test: `python -m src.predict.forward_eval`
+- Dashboard: `streamlit run src/dashboard/app.py`
 - Tests: `python -m pytest -q`
 - Run modules from the repo root with `python -m src....`. Imports use the `src.` prefix.
 
@@ -45,5 +46,6 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - `src/models/train.py`: core code must never touch test seasons (`assert_no_test_rows`). Tune with `expanding_folds`; if a best value sits on a grid edge, extend the grid
 - `src/models/test_eval.py`: the ONE-TIME test evaluation. Never run it, or change `reports/models/test_protocol.json`, without the owner's explicit approval. Never tune anything in response to test results
 - `src/predict/`: `production.py` freezes models and registers the forward test, `engine.py` is the single prediction path (hash-checked), `predict.py` predicts each team's next fixture only, `forward_eval.py` scores 2026-27
+- `src/dashboard/`: `data.py` holds all logic (tested), `app.py` only layout. The dashboard never fits models or scores the forward test
 - `src/models/estimators.py`: always get probabilities via `proba_in_class_order`
-- `docs/data_dictionary.md`, `docs/data_sources.md`, `docs/features.md`, `docs/models.md`: keep these updated whenever the schema changes
+- `docs/data_dictionary.md`, `docs/data_sources.md`, `docs/features.md`, `docs/models.md`, `docs/dashboard.md`: keep these updated whenever the schema changes
