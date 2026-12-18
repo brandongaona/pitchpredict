@@ -1,0 +1,64 @@
+{
+  "written_at_utc": "2026-12-18T00:45:46+00:00",
+  "status": "awaiting owner confirmation",
+  "primary_model": "ensemble",
+  "selection_rule": "lowest mean log loss on pooled out-of-sample seasons 2018-19..2023-24 among ['logreg_elo_only', 'logreg', 'xgboost', 'poisson', 'ensemble']",
+  "apply_calibration": false,
+  "calibration_rule": "vector scaling, applied only if it improved 2022-2023 log loss by > 0.002 (observed gain -0.0057); refit on pooled out-of-sample predictions 2018-2023",
+  "final_training_seasons": [
+    2011,
+    2023
+  ],
+  "test_seasons": [
+    2024,
+    2025
+  ],
+  "locked_hyperparameters": {
+    "dummy": {},
+    "logreg_elo_only": {
+      "alpha": 100
+    },
+    "logreg": {
+      "alpha": 1000
+    },
+    "xgboost": {
+      "max_depth": 1,
+      "n_estimators": 300,
+      "learning_rate": 0.03
+    },
+    "poisson": {
+      "alpha": 1.0
+    }
+  },
+  "ensemble_members": [
+    "logreg",
+    "xgboost",
+    "poisson"
+  ],
+  "report_all_models": true,
+  "exploratory_models": {
+    "logreg_core_minus_form_goals": {
+      "params": {
+        "alpha": 1000
+      },
+      "groups": [
+        "elo",
+        "venue",
+        "h2h",
+        "attack_defence",
+        "standings",
+        "context"
+      ],
+      "note": "suggested by the Phase 4 ablation (chosen after seeing 2018-2023), so it is reported separately and can never be the headline result"
+    }
+  },
+  "enhanced_comparison": {
+    "matches": "2025-26 season",
+    "enhanced": "stacked model from Phase 3 (base trained 2011-2023, adjusted on 2024-25)",
+    "compared_against": [
+      "primary model trained 2011-2023",
+      "primary model refit 2011-2024 (sees 2024-25 like enhanced does)"
+    ]
+  },
+  "headline_metric": "log loss of the primary model on all test matches"
+}

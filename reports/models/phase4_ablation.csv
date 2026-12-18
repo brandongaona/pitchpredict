@@ -1,0 +1,17 @@
+experiment,groups,added_or_removed,n_features,alpha,cv_log_loss,val_log_loss
+cumulative,form_goals,form_goals,55,300,1.002779449323334,0.9899348338446097
+cumulative,form_goals+elo,elo,59,300,0.9743990887033219,0.9592255055107491
+cumulative,form_goals+elo+venue,venue,69,300,0.9743112317969197,0.9581098870568143
+cumulative,form_goals+elo+venue+h2h,h2h,74,300,0.9732579547873316,0.9572213626869635
+cumulative,form_goals+elo+venue+h2h+attack_defence,attack_defence,96,1000,0.9740838261196759,0.9518983836462813
+cumulative,form_goals+elo+venue+h2h+attack_defence+standings,standings,106,1000,0.9726129005965534,0.9513857542426278
+cumulative,form_goals+elo+venue+h2h+attack_defence+standings+context,context,114,1000,0.9738663290936285,0.9520339758389995
+leave_one_out,core - form_goals,form_goals,59,1000,0.971189391074664,0.9486084835887962
+leave_one_out,core - elo,elo,110,1000,0.9803390935362958,0.9566671540113838
+leave_one_out,core - venue,venue,104,1000,0.9745961376814947,0.9537658607700421
+leave_one_out,core - h2h,h2h,109,1000,0.9743302201054238,0.9525470049510278
+leave_one_out,core - attack_defence,attack_defence,92,300,0.9749931497723949,0.9599988304152316
+leave_one_out,core - standings,standings,104,1000,0.9759874329043883,0.951410577174723
+leave_one_out,core - context,context,106,1000,0.9726129005965534,0.9513857542426278
+reference,elo only,,1,100,0.9691829092298498,0.9536243238323556
+reference,elo + form_goals,,59,300,0.9743990887033219,0.9592255055107491

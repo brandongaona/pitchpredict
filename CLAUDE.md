@@ -40,5 +40,6 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - `src/features/timeline.py`: the ONLY place results are fed to feature code (point-in-time rule). New features = a new processor plugged into `build.py`, never a separate code path
 - `src/features/feature_sets.py`: every feature must belong to exactly one group
 - `src/models/train.py`: core code must never touch test seasons (`assert_no_test_rows`). Tune with `expanding_folds`; if a best value sits on a grid edge, extend the grid
+- `src/models/test_eval.py`: the ONE-TIME test evaluation. Never run it, or change `reports/models/test_protocol.json`, without the owner's explicit approval. Never tune anything in response to test results
 - `src/models/estimators.py`: always get probabilities via `proba_in_class_order`
 - `docs/data_dictionary.md`, `docs/data_sources.md`, `docs/features.md`, `docs/models.md`: keep these updated whenever the schema changes
