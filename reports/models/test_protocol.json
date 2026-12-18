@@ -1,6 +1,6 @@
 {
   "written_at_utc": "2026-12-18T00:45:46+00:00",
-  "status": "awaiting owner confirmation",
+  "status": "executed 2026-12-18T00:49:56+00:00",
   "primary_model": "ensemble",
   "selection_rule": "lowest mean log loss on pooled out-of-sample seasons 2018-19..2023-24 among ['logreg_elo_only', 'logreg', 'xgboost', 'poisson', 'ensemble']",
   "apply_calibration": false,

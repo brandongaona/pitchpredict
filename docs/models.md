@@ -125,3 +125,39 @@ These rules were written before the test set was touched:
 ## Stage B: the test run (`python -m src.models.test_eval --confirm`)
 
 Run once, only after the owner approves. It refuses to run without `--confirm`, refuses to run a second time without `--allow-rerun` (any rerun is recorded), and stops if the model parameters differ from the protocol.
+
+**Executed once on 2026-12-18 (UTC), as pre-registered. Nothing was changed after seeing the results.** Raw outputs: `reports/models/test_results.json` and `reports/models/test_*.csv`.
+
+### Test results (2024-25 and 2025-26, 760 matches)
+
+| model | log loss | Brier | RPS | accuracy |
+|---|---|---|---|---|
+| market (benchmark) | 0.9929 | 0.5945 | 0.2013 | 0.518 |
+| poisson | 1.0054 | 0.6024 | 0.2052 | 0.503 |
+| *logreg_core_minus_form_goals (exploratory)* | *1.0091* | *0.6053* | *0.2062* | *0.495* |
+| logreg_elo_only | 1.0097 | 0.6064 | 0.2070 | 0.496 |
+| **ensemble (pre-registered headline)** | **1.0114** | 0.6062 | 0.2062 | 0.505 |
+| logreg | 1.0116 | 0.6069 | 0.2067 | 0.505 |
+| xgboost | 1.0245 | 0.6136 | 0.2084 | 0.492 |
+| dummy | 1.0823 | 0.6558 | 0.2316 | 0.417 |
+
+**Headline: the ensemble scores a log loss of 1.0114 on the test seasons.** That is 0.071 better than the dummy and 0.019 worse than the bookmakers.
+
+Paired bootstrap against the ensemble (negative = model better):
+
+| model | difference | 95% CI |
+|---|---|---|
+| market | −0.0185 | [−0.0279, −0.0093] |
+| poisson | −0.0061 | [−0.0103, −0.0019] |
+| core minus form (exploratory) | −0.0023 | [−0.0059, 0.0014] |
+| logreg_elo_only | −0.0018 | [−0.0093, 0.0059] |
+| logreg | +0.0001 | [−0.0036, 0.0040] |
+| xgboost | +0.0131 | [0.0069, 0.0192] |
+
+### What the test shows
+- **The test seasons are harder for everyone.** Compared with 2018-2024 out-of-sample, every model gets worse by about 0.045, and so does the market (+0.046). Home wins fell to 40.8% and 42.6%, and 2025-26 has 27.4% draws, the most in the dataset's recent seasons. The models' *gap to the market* hardly changed (0.015 → 0.019).
+- **Poisson beat the pre-registered ensemble**, with a confidence interval excluding zero. It also had the best point estimate before the test, so this is consistent, but it remains a test-set finding. The headline stays the ensemble; switching now would be choosing on the test set.
+- **XGBoost degraded most** (+0.059), consistent with tree models fitting the past regime more tightly.
+- **Calibration got worse.** The models are mildly overconfident on the test seasons (45% confidence → 39% accuracy; 65% → 59%), and they under-predict draws (mean draw probability 23.2% against 25.9% actual). Draw-class ECE is 0.060, compared with 0.03-0.05 before.
+- **Dropping the form features** (exploratory) points in the same direction as the ablation, but the difference is not significant.
+- **Enhanced (xG) vs core on 2025-26 (380 matches):** enhanced 1.0389 vs ensemble 1.0357 (+0.0031, CI [−0.011, 0.018]) and vs its own base logreg +0.0013 (CI [−0.013, 0.016]). **No evidence that the xG adjustment helps.**
