@@ -73,6 +73,11 @@ features:
   weighted_form_halflife: 3     # matches; exponential weighting of points
   h2h_meetings: 6               # previous meetings between the two clubs
   congestion_days: 21           # PL matches played in the last N days
+  # Rest days are capped: recovery matters over days, not years. Uncapped,
+  # a club returning after years away (e.g. Cardiff 2018: 1,553 days) is a
+  # huge outlier for linear/log-link models. Staleness is covered by
+  # is_promoted and Elo instead.
+  rest_days_cap: 21
 
   # Matches played without crowds (COVID). Approximate: a few December 2020
   # matches allowed up to 2,000 fans.
@@ -97,3 +102,50 @@ merge:
   # Max allowed difference in match date between sources before a match
   # pair is flagged as a conflict.
   max_date_diff_days: 1
+
+models:
+  random_state: 42
+  # Season START years. 2010-11 is Elo/feature burn-in: history only.
+  core_split:
+    train: [2011, 2021]
+    validation: [2022, 2023]
+    test: [2024, 2025]          # untouched until the final Phase 4 evaluation
+  # Expanding-window CV inside the training seasons, for tuning:
+  # fold k trains on 2011..(s-1) and validates on season s.
+  cv_validation_seasons: [2018, 2019, 2020, 2021]
+  grids:
+    logreg:
+      # alpha = 1/C (L2 strength). Extended upward after the first run
+      # chose the edge value (1000).
+      alpha: [1, 10, 100, 300, 1000, 3000, 10000, 30000]
+    poisson:
+      alpha: [0.1, 0.3, 1.0, 3.0, 10.0, 30.0]   # extended after first run chose 1.0
+    xgboost:
+      # Extended toward simpler models after the first run chose the
+      # smallest setting (depth 2, 150 trees).
+      max_depth: [1, 2, 3]
+      n_estimators: [50, 100, 150, 300]
+      learning_rate: [0.03]
+  xgboost_fixed:
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 5
+    reg_lambda: 1.0
+  poisson_max_goals: 10
+  # Enhanced model: stacked on out-of-sample core probabilities.
+  enhanced:
+    base_model: logreg            # core model whose probabilities are the base
+    base_train: [2011, 2023]      # base refit on train+validation for 2024-25+ predictions
+    train: [2024, 2024]
+    test: [2025, 2025]            # compared with core on identical matches (Phase 4)
+    # Expanding CV inside 2024-25 to choose alpha: train on earlier
+    # gameweeks, validate on each block.
+    cv_gameweek_blocks: [[20, 25], [26, 31], [32, 38]]
+    alpha_grid: [1, 10, 100, 1000, 10000]   # extended after the first run chose the edge (100)
+    features:
+      - xg_diff
+      - xg_exp_goals_proxy_home
+      - xg_exp_goals_proxy_away
+      - possession_diff
+      - home_finishing_overperformance
+      - away_finishing_overperformance

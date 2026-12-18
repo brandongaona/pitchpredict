@@ -8,7 +8,7 @@ A machine-learning system that predicts English Premier League match outcomes. F
 |---|---|---|
 | 1 | Data ingestion, standardization, validation, EDA | **Done** |
 | 2 | Point-in-time feature engineering (form, Elo, venue, H2H) and leakage tests | **Done** |
-| 3 | Models: Dummy, multinomial logistic regression, XGBoost, Poisson | Not started |
+| 3 | Models: Dummy, multinomial logistic regression, XGBoost, Poisson | **Done** |
 | 4 | Chronological evaluation, calibration, ablations | Not started |
 | 5 | Prediction engine for upcoming fixtures | Not started |
 | 6 | Streamlit dashboard | Not started |
@@ -40,6 +40,7 @@ python -m src.data.pipeline            # download (cached) -> standardize -> mer
 python -m src.data.pipeline --skip-download
 python -m src.data.pipeline --force-download
 python -m src.features.build           # point-in-time features (Phase 2)
+python -m src.models.train             # tune + train + validate models (Phase 3)
 python -m pytest
 ```
 
@@ -47,6 +48,7 @@ Outputs:
 - `data/processed/matches.parquet`: completed matches with the `target` label
 - `data/processed/fixtures_upcoming.parquet`: scheduled matches, with no outcome columns
 - `data/processed/features_matches.parquet`, `features_fixtures.parquet`, `feature_schema.json`: model-ready features (see [docs/features.md](docs/features.md))
+- `models/` (git-ignored) and `reports/models/phase3_summary.md`: trained models and comparison (see [docs/models.md](docs/models.md))
 - `reports/data_quality/`: missing-value rates, coverage by season, source conflicts, and the Kaggle cross-check
 
 To execute the EDA notebook:
@@ -62,7 +64,7 @@ config.yaml            settings: seasons, URLs, paths, source precedence
 src/config.py          config loading, paths, logging
 src/data/              download, per-source standardization, team names, merge, validation, quality
 src/features/          timeline engine, Elo, team form, league context, feature groups
-src/models/            (Phase 3)
+src/models/            splits, metrics, estimators, stacked enhanced model, training
 data/raw/              files exactly as downloaded, plus download_manifest.json
 data/interim/          per-source standardized tables
 data/processed/        merged match and fixture tables

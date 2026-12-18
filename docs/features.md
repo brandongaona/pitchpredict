@@ -79,6 +79,7 @@ Windows run across season boundaries. A promoted club's "last 10 matches" can th
 
 ## 6. Known limitations
 
+- **Rest days are capped at 21** (`rest_days_cap`). Recovery matters over days, not years; uncapped, a club returning after years away (Cardiff 2018: 1,553 days) was an extreme outlier that broke log-link models in Phase 3. Staleness is covered by `is_promoted` and Elo.
 - **Rest days and congestion count Premier League matches only.** Cup and European fixtures aren't in the data, so the fatigue of teams playing in Europe is understated.
 - **Distant fixtures:** features for a fixture months away reflect today's data, and its "days since last match" is large. Phase 5 should only predict fixtures close to kickoff.
 - **No historical player-availability data** exists in any source.

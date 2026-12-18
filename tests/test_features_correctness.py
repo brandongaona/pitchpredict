@@ -182,6 +182,15 @@ def test_every_feature_has_one_group_and_no_forbidden_columns(league):
     assert not [c for c in core if "xg" in c or "possession" in c]
 
 
+def test_rest_days_are_capped():
+    """A club returning after years away must not produce a huge outlier."""
+    df = _frame([
+        _match("m1", "2030-08-10", "A", "B", 1, 0),
+        _match("m2", "2034-08-12", "A", "C", 1, 0, season="2034-2035"),
+    ])
+    assert _by_id(df).loc["m2", "home_days_since_last_match"] == 21
+
+
 def test_no_crowd_flag():
     df = _frame([_match("m1", "2020-10-03", "A", "B", 1, 0, season="2020-2021")])
     assert _by_id(df).loc["m1", "no_crowd"] == 1.0

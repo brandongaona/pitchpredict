@@ -97,6 +97,7 @@ class TeamFormProcessor:
         self.enhanced_window: int = cfg["enhanced_window"]
         self.halflife: float = cfg["weighted_form_halflife"]
         self.congestion_days: int = cfg["congestion_days"]
+        self.rest_cap: int = cfg["rest_days_cap"]
         max_window = max(*self.form_windows, self.stats_window)
         self.history: dict[str, deque] = defaultdict(lambda: deque(maxlen=max_window))
         self.venue: dict[tuple[str, bool], deque] = defaultdict(
@@ -180,7 +181,7 @@ class TeamFormProcessor:
             return {"days_since_last_match": NAN, "matches_last_window_days": NAN}
         gaps = [(target_date - r["date"]).days for r in recs]
         return {
-            "days_since_last_match": float(gaps[-1]),
+            "days_since_last_match": float(min(gaps[-1], self.rest_cap)),
             "matches_last_window_days": float(sum(g <= self.congestion_days for g in gaps)),
         }
 
