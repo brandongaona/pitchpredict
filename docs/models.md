@@ -178,19 +178,20 @@ Paired bootstrap against the ensemble (negative = model better):
   - ρ < 0 moves probability from 1-0 and 0-1 to 0-0 and 1-1
   - ρ is fitted by maximum likelihood after the two goal regressions. Only τ depends on ρ, so the fit is a one-dimensional optimisation.
 - **Time decay** weights a training match played *d* days before the newest one by 0.5^(d/h), where h is the half-life.
-- **Tuning** used expanding-window CV on 2018-19 .. 2023-24 only (`reports/forward/v2_tuning.csv`):
+- **Tuning** used expanding-window CV on 2018-19 .. 2025-26 (`reports/forward/v2_tuning.csv`). The Phase 4 test seasons are included because their one-time evaluation has already run, and the drift time decay targets happened in them. 2026-27 is never a tuning season.
 
-| half-life | Poisson CV log loss | with Dixon-Coles |
-|---|---|---|
-| 1 year | 0.9673 | 0.9686 |
-| 2 years | 0.9645 | 0.9655 |
-| 4 years | 0.9634 | 0.9643 |
-| 8 years | 0.9632 | 0.9640 |
-| none | 0.9632 | 0.9640 |
+| half-life | Poisson CV log loss | with Dixon-Coles | 2024-25 / 2025-26, with Dixon-Coles |
+|---|---|---|---|
+| 1 year | 0.9785 | 0.9794 | 0.9896 / 1.0342 |
+| 2 years | 0.9754 | 0.9760 | 0.9835 / 1.0313 |
+| 4 years | 0.9741 | 0.9745 | 0.9808 / 1.0297 |
+| 8 years | 0.9738 | 0.9742 | 0.9803 / 1.0291 |
+| none | 0.9737 | 0.9741 | 0.9804 / 1.0286 |
 
-  - **Time decay didn't help on these seasons**, so the selected half-life is "none".
-  - **Dixon-Coles cost about 0.0008.** The fitted ρ ≈ −0.04 is in the usual published range, but 2018-2024 had fewer draws than the model already predicted.
-  - As registered, `poisson_v2` is therefore v1 plus Dixon-Coles (ρ = −0.0365).
+  - **Time decay does not help, even in the drift seasons.** "None" wins (tied with 8 years to 0.0001). Elo and the rolling features already weight recent matches, so down-weighting old training rows adds nothing.
+  - **Dixon-Coles hurts on average (+0.0004) but helps in 2024-25 and 2025-26** (−0.0006 and −0.0012), the high-draw seasons. ρ ≈ −0.04 is in the usual published range.
+  - The registered `poisson_v2` is therefore v1 plus Dixon-Coles (ρ = −0.0365). The forward test asks whether the draw correction pays off in 2026-27.
+  - The first registration tuned on 2018-2023 only and selected the same model. It was replaced by owner decision before any 2026-27 match was scored, and this is recorded in the protocol's `registration_history`. The frozen model files are byte-identical.
 
 ## Forward test (`reports/forward/forward_protocol.json`)
 

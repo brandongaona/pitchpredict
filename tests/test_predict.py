@@ -93,3 +93,23 @@ def test_halflife_on_grid_edge_is_refused():
                        "cv_log_loss": [0.90, 0.95, 0.96]})
     with pytest.raises(RuntimeError, match="edge"):
         production.choose_halflife(cv)
+
+
+def _cfg():
+    return {"production": {"forward_test_season": 2026},
+            "models": {"core_split": {"test": [2024, 2025]}}}
+
+
+def test_tuning_never_reaches_the_forward_test_season():
+    with pytest.raises(ValueError, match="forward-test"):
+        production.check_tuning_seasons(2026, _cfg())
+
+
+def test_test_seasons_need_the_one_time_evaluation_first(tmp_path, monkeypatch):
+    monkeypatch.setattr(production, "project_path", lambda key: tmp_path)
+    with pytest.raises(ValueError, match="one-time"):
+        production.check_tuning_seasons(2025, _cfg())
+    production.check_tuning_seasons(2023, _cfg())          # pre-test seasons are fine
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models" / "test_results.json").write_text("{}")
+    production.check_tuning_seasons(2025, _cfg())          # allowed once the test has run

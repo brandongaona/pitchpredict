@@ -4,7 +4,8 @@ the 2026-27 forward test.
   v1 = Poisson model as locked in Phase 3 (alpha only)            -> production
   v2 = v1 + Dixon-Coles low-score correction + time-decay weights -> challenger
 
-The v2 half-life is tuned only on pre-test seasons (2018-19 .. 2023-24).
+The v2 half-life is tuned on 2018-19 .. 2025-26 (the Phase 4 test seasons
+are allowed only because their one-time evaluation has already run).
 Both models are then refit on every completed season up to 2025-26 and
 frozen: models/production/*.joblib plus reports/forward/forward_protocol.json,
 which records file hashes and a prediction fingerprint. The protocol is
@@ -57,14 +58,23 @@ def model_specs(halflife_days: float | None) -> dict[str, dict]:
     }
 
 
+def check_tuning_seasons(last: int, cfg: dict) -> None:
+    """Tuning may never reach the forward-test season, and may include the
+    Phase 4 test seasons only once their one-time evaluation has been run."""
+    if last >= cfg["production"]["forward_test_season"]:
+        raise ValueError("v2 tuning must end before the forward-test season")
+    test_first = cfg["models"]["core_split"]["test"][0]
+    results = project_path("reports") / "models" / "test_results.json"
+    if last >= test_first and not results.exists():
+        raise ValueError("Test seasons can be tuning data only after the one-time test evaluation")
+
+
 def tune_v2(table: pd.DataFrame) -> pd.DataFrame:
     """Expanding-window CV of the half-life (Dixon-Coles on), pre-test seasons only."""
     cfg = load_config()
     first_train = cfg["models"]["core_split"]["train"][0]
     first, last = cfg["production"]["v2"]["tune_seasons"]
-    test_first = cfg["models"]["core_split"]["test"][0]
-    if last >= test_first:
-        raise ValueError("v2 tuning seasons must end before the test seasons")
+    check_tuning_seasons(last, cfg)
     base = v1_spec()
     rows = []
     for halflife in cfg["production"]["v2"]["halflife_days_grid"]:
@@ -108,9 +118,15 @@ def fingerprint(model, frame: pd.DataFrame, features: list[str]) -> str:
     return hashlib.sha256(proba.tobytes()).hexdigest()
 
 
-def freeze(force: bool = False) -> dict:
-    if PROTOCOL_PATH.exists() and not force:
-        raise SystemExit(f"{PROTOCOL_PATH} exists: the forward test is already registered.")
+def freeze(force: bool = False, reason: str = "") -> dict:
+    previous = None
+    if PROTOCOL_PATH.exists():
+        if not force:
+            raise SystemExit(f"{PROTOCOL_PATH} exists: the forward test is already registered.")
+        previous = json.loads(PROTOCOL_PATH.read_text(encoding="utf-8"))
+        evaluated = list(FORWARD_DIR.glob("forward_results_*.json"))
+        if evaluated:
+            raise SystemExit("The forward test has already been scored; it cannot be re-registered.")
     cfg = load_config()
     prod = cfg["production"]
     table = load_model_table()
@@ -151,7 +167,7 @@ def freeze(force: bool = False) -> dict:
         "v2_halflife_days": halflife,
         "v2_tuning": "expanding-window CV on seasons "
                      f"{prod['v2']['tune_seasons'][0]}..{prod['v2']['tune_seasons'][1]} "
-                     "(see v2_tuning.csv); no test or forward-test season used",
+                     "(see v2_tuning.csv); the forward-test season is never used",
         "evaluation_matches": "every completed 2026-27 Premier League match",
         "primary_comparison": "poisson_v2 vs poisson_v1: mean per-match log-loss difference, "
                               "paired bootstrap 95% CI (5000 resamples, seed 42)",
@@ -164,6 +180,16 @@ def freeze(force: bool = False) -> dict:
                       "market benchmark (normalised inverse average odds)",
                       "Brier, RPS, accuracy, draw calibration"],
     }
+    history = (previous or {}).get("registration_history", [])
+    if previous:
+        history = history + [{
+            "registered_at_utc": previous["registered_at_utc"],
+            "v2_halflife_days": previous["v2_halflife_days"],
+            "v2_tuning": previous["v2_tuning"],
+            "superseded_because": reason,
+            "scored_before_superseded": False,
+        }]
+    protocol["registration_history"] = history
     PROTOCOL_PATH.write_text(json.dumps(protocol, indent=2), encoding="utf-8")
     return protocol
 
@@ -171,10 +197,13 @@ def freeze(force: bool = False) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Freeze production models (once).")
     parser.add_argument("--force", action="store_true",
-                        help="overwrite an existing forward-test registration")
+                        help="re-register (only before any forward-test scoring)")
+    parser.add_argument("--reason", default="", help="why it is re-registered (recorded)")
     args = parser.parse_args()
     setup_logging()
-    protocol = freeze(force=args.force)
+    if args.force and not args.reason:
+        raise SystemExit("--force needs --reason")
+    protocol = freeze(force=args.force, reason=args.reason)
     print(json.dumps({k: protocol[k] for k in ("v2_halflife_days", "training_matches")}, indent=2))
     print(pd.read_csv(FORWARD_DIR / "v2_tuning.csv").round(4).to_string(index=False))
     for name, m in protocol["models"].items():

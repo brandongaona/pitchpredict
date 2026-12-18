@@ -21,7 +21,7 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 ## Rules
 
 - **No leakage:** a match's features may only use data from strictly before its kickoff. When `kickoff_time_known` is false, treat all matches on the same date as simultaneous. Never use a match's own stats, result or final standings as its features. The `fpl_*_elo` columns are not safe features.
-- **Never shuffle** match data. Splits are chronological. The test set (2024-25, 2025-26) is never used for tuning, calibration or feature selection.
+- **Never shuffle** match data. Splits are chronological. The Phase 4 test set (2024-25, 2025-26) was never used for tuning, calibration or feature selection before its one-time evaluation (run 2026-12-18). Since then, by owner decision, it is ordinary training and tuning data, and 2026-27 is the untouched holdout (see Forward test).
 - **Missing stays NA.** Never fill missing statistics with zero.
 - **Team names** go through `src/data/teams.py`. Unknown names must raise an error, never pass through silently.
 - **Source precedence:** Football-Data > FPL Core Insights. Kaggle is used only for cross-checking. Log conflicts; don't silently overwrite.
@@ -32,7 +32,7 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - Don't fabricate metrics. Report only numbers produced by running code.
 - Don't push to GitHub without the owner's approval. The owner pushes; commit locally only.
 - Commit messages must not mention Claude: no Co-Authored-By or other attribution lines.
-- **Forward test:** 2026-27 is the new holdout. Never fit, tune or choose anything using 2026-27 results. Never overwrite `reports/forward/forward_protocol.json` or `models/production/` (`--force`) without the owner's approval; interim results change nothing.
+- **Forward test:** 2026-27 is the new holdout. Never fit, tune or choose anything using 2026-27 results. Never overwrite `reports/forward/forward_protocol.json` or `models/production/` (`--force --reason`) without the owner's approval. Re-registration is impossible once any forward result exists. Interim results change nothing.
 
 ## Layout
 

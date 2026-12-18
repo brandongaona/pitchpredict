@@ -1,5 +1,5 @@
 {
-  "registered_at_utc": "2026-12-18T00:59:31+00:00",
+  "registered_at_utc": "2026-12-18T01:06:30+00:00",
   "forward_test_season": 2026,
   "training_seasons": [
     2011,
@@ -54,7 +54,7 @@
     }
   },
   "v2_halflife_days": null,
-  "v2_tuning": "expanding-window CV on seasons 2018..2023 (see v2_tuning.csv); no test or forward-test season used",
+  "v2_tuning": "expanding-window CV on seasons 2018..2025 (see v2_tuning.csv); the forward-test season is never used",
   "evaluation_matches": "every completed 2026-27 Premier League match",
   "primary_comparison": "poisson_v2 vs poisson_v1: mean per-match log-loss difference, paired bootstrap 95% CI (5000 resamples, seed 42)",
   "decision_rule": "at season end (all 380 matches), poisson_v2 replaces poisson_v1 as production only if the upper end of the 95% CI is below 0; otherwise poisson_v1 stays",
@@ -63,5 +63,14 @@
     "poisson_v2_dc_only and poisson_v2_decay_only (which part helps)",
     "market benchmark (normalised inverse average odds)",
     "Brier, RPS, accuracy, draw calibration"
+  ],
+  "registration_history": [
+    {
+      "registered_at_utc": "2026-12-18T00:59:31+00:00",
+      "v2_halflife_days": null,
+      "v2_tuning": "expanding-window CV on seasons 2018..2023 (see v2_tuning.csv); no test or forward-test season used",
+      "superseded_because": "Owner decision 2026-12-18: v2 half-life re-tuned with the spent Phase 4 test seasons (2024-25, 2025-26) included, because the drift time decay targets occurred there. Done before any 2026-27 match was scored.",
+      "scored_before_superseded": false
+    }
   ]
 }
