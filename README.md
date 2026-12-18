@@ -10,7 +10,7 @@ A machine-learning system that predicts English Premier League match outcomes. F
 | 2 | Point-in-time feature engineering (form, Elo, venue, H2H) and leakage tests | **Done** |
 | 3 | Models: Dummy, multinomial logistic regression, XGBoost, Poisson | **Done** |
 | 4 | Chronological evaluation, calibration, ablations | **Done** (test log loss 1.011, market 0.993; see docs/models.md) |
-| 5 | Prediction engine for upcoming fixtures | Not started |
+| 5 | Prediction engine for upcoming fixtures | **Done**: production Poisson + forward test registered |
 | 6 | Streamlit dashboard | Not started |
 
 ## Data
@@ -42,6 +42,8 @@ python -m src.data.pipeline --force-download
 python -m src.features.build           # point-in-time features (Phase 2)
 python -m src.models.train             # tune + train + validate models (Phase 3)
 python -m src.models.evaluate          # out-of-sample evaluation + test protocol (Phase 4)
+python -m src.predict.predict          # predict each team's next fixture (Phase 5)
+python -m src.predict.forward_eval     # score the 2026-27 forward test (Phase 5)
 python -m pytest
 ```
 

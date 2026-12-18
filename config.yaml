@@ -149,3 +149,15 @@ models:
       - possession_diff
       - home_finishing_overperformance
       - away_finishing_overperformance
+
+# Phase 5: production prediction engine and the 2026-27 forward test.
+production:
+  train: [2011, 2025]          # final fit; test seasons are training data now, never tuning data
+  forward_test_season: 2026    # 2026-27: no decision so far has used these matches
+  primary: poisson_v1          # serves predictions until the forward test says otherwise
+  max_days_ahead: 10           # rest/congestion features assume no unplayed matches in between
+  v2:
+    # Dixon-Coles + time decay. Half-life tuned by expanding-window CV on
+    # pre-test seasons only (each fold trains on 2011..s-1, validates on s).
+    tune_seasons: [2018, 2023]
+    halflife_days_grid: [365, 730, 1460, 2920, null]   # null = no decay

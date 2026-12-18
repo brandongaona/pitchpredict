@@ -1,0 +1,67 @@
+{
+  "registered_at_utc": "2026-12-18T00:59:31+00:00",
+  "forward_test_season": 2026,
+  "training_seasons": [
+    2011,
+    2025
+  ],
+  "training_matches": 5700,
+  "n_features": 114,
+  "models": {
+    "poisson_v1": {
+      "file": "models/production/poisson_v1.joblib",
+      "sha256": "0d7e467fc6a964bec429c413de29b32e9ad1ab9e52dc38ed5aabd3a783f28855",
+      "params": {
+        "alpha": 1.0
+      },
+      "rho": 0.0,
+      "fingerprint_season": 2025,
+      "fingerprint": "d0958f8cff6567eb039ba9c7ea198fca1ef6c397cb1d41ca5bd96d1964894780"
+    },
+    "poisson_v2": {
+      "file": "models/production/poisson_v2.joblib",
+      "sha256": "3240fcbd2e9cfce12be34124f806bc2ef77b2a470849b0b6d54500f4e924e250",
+      "params": {
+        "alpha": 1.0,
+        "dixon_coles": true,
+        "halflife_days": null
+      },
+      "rho": -0.036522545434099205,
+      "fingerprint_season": 2025,
+      "fingerprint": "4835f8316ca3268d59cd7e53f5034c71b757eac720bb2809f844d71ee3a304c3"
+    },
+    "poisson_v2_dc_only": {
+      "file": "models/production/poisson_v2_dc_only.joblib",
+      "sha256": "579cd93dd2af77c3bc0eca22d2965af58678568193fa7b296ac0dca39b577c04",
+      "params": {
+        "alpha": 1.0,
+        "dixon_coles": true
+      },
+      "rho": -0.036522545434099205,
+      "fingerprint_season": 2025,
+      "fingerprint": "4835f8316ca3268d59cd7e53f5034c71b757eac720bb2809f844d71ee3a304c3"
+    },
+    "poisson_v2_decay_only": {
+      "file": "models/production/poisson_v2_decay_only.joblib",
+      "sha256": "f5d8444d183448973817cdb4a6402c0e9c229da9b295c48e9cec1521e1961b59",
+      "params": {
+        "alpha": 1.0,
+        "halflife_days": null
+      },
+      "rho": 0.0,
+      "fingerprint_season": 2025,
+      "fingerprint": "d0958f8cff6567eb039ba9c7ea198fca1ef6c397cb1d41ca5bd96d1964894780"
+    }
+  },
+  "v2_halflife_days": null,
+  "v2_tuning": "expanding-window CV on seasons 2018..2023 (see v2_tuning.csv); no test or forward-test season used",
+  "evaluation_matches": "every completed 2026-27 Premier League match",
+  "primary_comparison": "poisson_v2 vs poisson_v1: mean per-match log-loss difference, paired bootstrap 95% CI (5000 resamples, seed 42)",
+  "decision_rule": "at season end (all 380 matches), poisson_v2 replaces poisson_v1 as production only if the upper end of the 95% CI is below 0; otherwise poisson_v1 stays",
+  "interim_looks": "allowed and labelled interim; no model, parameter or rule may change because of them, and no decision is taken before season end",
+  "secondary": [
+    "poisson_v2_dc_only and poisson_v2_decay_only (which part helps)",
+    "market benchmark (normalised inverse average odds)",
+    "Brier, RPS, accuracy, draw calibration"
+  ]
+}

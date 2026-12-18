@@ -14,6 +14,7 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - Pipeline: `python -m src.data.pipeline [--skip-download|--force-download]`
 - Features: `python -m src.features.build`
 - Models: `python -m src.models.train`
+- Predict: `python -m src.predict.predict`; forward test: `python -m src.predict.forward_eval`
 - Tests: `python -m pytest -q`
 - Run modules from the repo root with `python -m src....`. Imports use the `src.` prefix.
 
@@ -29,7 +30,9 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - Never commit raw data (`data/raw/` is git-ignored except the manifest), processed data, credentials, or trained models.
 - Settings belong in `config.yaml`, not hard-coded.
 - Don't fabricate metrics. Report only numbers produced by running code.
-- Don't push to GitHub without the owner's approval.
+- Don't push to GitHub without the owner's approval. The owner pushes; commit locally only.
+- Commit messages must not mention Claude: no Co-Authored-By or other attribution lines.
+- **Forward test:** 2026-27 is the new holdout. Never fit, tune or choose anything using 2026-27 results. Never overwrite `reports/forward/forward_protocol.json` or `models/production/` (`--force`) without the owner's approval; interim results change nothing.
 
 ## Layout
 
@@ -41,5 +44,6 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - `src/features/feature_sets.py`: every feature must belong to exactly one group
 - `src/models/train.py`: core code must never touch test seasons (`assert_no_test_rows`). Tune with `expanding_folds`; if a best value sits on a grid edge, extend the grid
 - `src/models/test_eval.py`: the ONE-TIME test evaluation. Never run it, or change `reports/models/test_protocol.json`, without the owner's explicit approval. Never tune anything in response to test results
+- `src/predict/`: `production.py` freezes models and registers the forward test, `engine.py` is the single prediction path (hash-checked), `predict.py` predicts each team's next fixture only, `forward_eval.py` scores 2026-27
 - `src/models/estimators.py`: always get probabilities via `proba_in_class_order`
 - `docs/data_dictionary.md`, `docs/data_sources.md`, `docs/features.md`, `docs/models.md`: keep these updated whenever the schema changes

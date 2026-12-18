@@ -161,3 +161,54 @@ Paired bootstrap against the ensemble (negative = model better):
 - **Calibration got worse.** The models are mildly overconfident on the test seasons (45% confidence → 39% accuracy; 65% → 59%), and they under-predict draws (mean draw probability 23.2% against 25.9% actual). Draw-class ECE is 0.060, compared with 0.03-0.05 before.
 - **Dropping the form features** (exploratory) points in the same direction as the ablation, but the difference is not significant.
 - **Enhanced (xG) vs core on 2025-26 (380 matches):** enhanced 1.0389 vs ensemble 1.0357 (+0.0031, CI [−0.011, 0.018]) and vs its own base logreg +0.0013 (CI [−0.013, 0.016]). **No evidence that the xG adjustment helps.**
+
+# Phase 5: prediction engine and the 2026-27 forward test
+
+## Production model
+
+**`poisson_v1`** is the Phase 3 Poisson model: the same 114 features and α = 1.0, refit on every completed season from 2011-12 to 2025-26 (5,700 matches).
+- The 2024-26 test seasons are now ordinary training data. They are never used for tuning.
+- Why Poisson: it had the best single-model score before the test, it was significantly better than the ensemble on the test, and it predicts **scorelines**, not just outcomes.
+- The test results informed this choice, so the reported Phase 4 headline stays the pre-registered ensemble (1.011). The forward test below gives the choice a clean check.
+
+## The v2 challenger: Dixon-Coles plus time decay
+
+- **Dixon-Coles** multiplies the four low scores by τ:
+  - τ(0,0) = 1 − λμρ, τ(0,1) = 1 + λρ, τ(1,0) = 1 + μρ, τ(1,1) = 1 − ρ
+  - ρ < 0 moves probability from 1-0 and 0-1 to 0-0 and 1-1
+  - ρ is fitted by maximum likelihood after the two goal regressions. Only τ depends on ρ, so the fit is a one-dimensional optimisation.
+- **Time decay** weights a training match played *d* days before the newest one by 0.5^(d/h), where h is the half-life.
+- **Tuning** used expanding-window CV on 2018-19 .. 2023-24 only (`reports/forward/v2_tuning.csv`):
+
+| half-life | Poisson CV log loss | with Dixon-Coles |
+|---|---|---|
+| 1 year | 0.9673 | 0.9686 |
+| 2 years | 0.9645 | 0.9655 |
+| 4 years | 0.9634 | 0.9643 |
+| 8 years | 0.9632 | 0.9640 |
+| none | 0.9632 | 0.9640 |
+
+  - **Time decay didn't help on these seasons**, so the selected half-life is "none".
+  - **Dixon-Coles cost about 0.0008.** The fitted ρ ≈ −0.04 is in the usual published range, but 2018-2024 had fewer draws than the model already predicted.
+  - As registered, `poisson_v2` is therefore v1 plus Dixon-Coles (ρ = −0.0365).
+
+## Forward test (`reports/forward/forward_protocol.json`)
+
+This was registered before any 2026-27 match was scored:
+- **Matches:** every completed 2026-27 match.
+- **Primary comparison:** v2 against v1, using the paired bootstrap of per-match log loss.
+- **Decision rule:** at season end, v2 replaces v1 only if the 95% CI lies entirely below 0.
+- **Interim looks** are allowed but change nothing.
+- **Integrity:** each model file's sha256 is recorded and checked on every load; a tampered file stops everything. A prediction fingerprint on 2025-26 detects changes to past features (for example, a source correcting old data).
+
+## Commands
+
+```
+python -m src.data.pipeline && python -m src.features.build   # refresh data
+python -m src.predict.predict                # predict each team's next fixture
+python -m src.predict.forward_eval --dry-run # integrity checks only
+python -m src.predict.forward_eval           # interim/final forward-test report
+python -m src.predict.production             # freeze + register (once; --force to redo)
+```
+
+**The engine predicts only each team's next fixture.** A later fixture's Elo, form, rest-day and congestion features would ignore the match in between. Every prediction is appended, with the time it was made, to `reports/predictions/prediction_log.csv`, an audit trail showing the predictions existed before kickoff.
