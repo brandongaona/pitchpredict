@@ -21,7 +21,7 @@ import hashlib
 import json
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
@@ -69,8 +69,12 @@ def _manifest_key(path: Path) -> str:
     return path.relative_to(PROJECT_ROOT).as_posix()
 
 
-def _is_fresh(path: Path, manifest: dict[str, dict], max_age: timedelta | None,
-              complete_after: datetime | None = None) -> bool:
+def _is_fresh(
+    path: Path,
+    manifest: dict[str, dict],
+    max_age: timedelta | None,
+    complete_after: datetime | None = None,
+) -> bool:
     """A cached file is fresh if it exists and is recent enough: younger than
     ``max_age``, and downloaded after ``complete_after``, when those are set."""
     if not path.exists():
@@ -83,7 +87,7 @@ def _is_fresh(path: Path, manifest: dict[str, dict], max_age: timedelta | None,
     downloaded_at = datetime.fromisoformat(entry["downloaded_at"])
     if complete_after is not None and downloaded_at < complete_after:
         return False
-    return max_age is None or datetime.now(timezone.utc) - downloaded_at < max_age
+    return max_age is None or datetime.now(UTC) - downloaded_at < max_age
 
 
 def fetch_to_file(
@@ -115,7 +119,7 @@ def fetch_to_file(
     path.write_bytes(content)
     manifest[_manifest_key(path)] = {
         "url": url,
-        "downloaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "downloaded_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "sha256": hashlib.sha256(content).hexdigest(),
         "bytes": len(content),
     }
@@ -135,7 +139,7 @@ def _complete_after(start_year: int) -> datetime | None:
     season, which ended on 26 July 2020."""
     if start_year == season_start_years()[-1]:
         return None
-    return datetime(start_year + 1, 8, 1, tzinfo=timezone.utc)
+    return datetime(start_year + 1, 8, 1, tzinfo=UTC)
 
 
 # --------------------------------------------------------------------------- #

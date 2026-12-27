@@ -62,12 +62,14 @@ def test_paired_bootstrap_detects_consistent_small_improvement():
 
 def test_per_match_log_loss():
     proba = np.array([[0.2, 0.3, 0.5], [0.6, 0.3, 0.1]])
-    np.testing.assert_allclose(per_match_log_loss(proba, np.array([2, 0])),
-                               [-np.log(0.5), -np.log(0.6)])
+    np.testing.assert_allclose(
+        per_match_log_loss(proba, np.array([2, 0])), [-np.log(0.5), -np.log(0.6)]
+    )
 
 
 def test_test_evaluation_refuses_without_confirmation(monkeypatch):
     from src.models import test_eval
+
     monkeypatch.setattr(sys, "argv", ["test_eval"])
     with pytest.raises(SystemExit, match="--confirm"):
         test_eval.main()

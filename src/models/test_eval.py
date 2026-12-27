@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import joblib
 import pandas as pd
@@ -48,26 +48,50 @@ PROTOCOL_PATH = REPORTS / "test_protocol.json"
 RESULTS_PATH = REPORTS / "test_results.json"
 
 
-def _predict(model_name: str, params: dict, features: list[str], train: pd.DataFrame,
-             test: pd.DataFrame, label: str) -> pd.DataFrame:
+def _predict(
+    model_name: str,
+    params: dict,
+    features: list[str],
+    train: pd.DataFrame,
+    test: pd.DataFrame,
+    label: str,
+) -> pd.DataFrame:
     model = build_model(model_name, params).fit(train[features], train)
-    return test[["match_id", "season", "season_start_year", "target"]].assign(model=label).join(
-        pd.DataFrame(model.predict_proba(test[features]), columns=PCOLS, index=test.index))
+    return (
+        test[["match_id", "season", "season_start_year", "target"]]
+        .assign(model=label)
+        .join(pd.DataFrame(model.predict_proba(test[features]), columns=PCOLS, index=test.index))
+    )
 
 
 def _ensemble(preds: pd.DataFrame, members: list[str], label: str) -> pd.DataFrame:
     sub = preds[preds["model"].isin(members)]
-    return sub.groupby("match_id", sort=False).agg(
-        {"season": "first", "season_start_year": "first", "target": "first",
-         **{c: "mean" for c in PCOLS}}).reset_index().assign(model=label)
+    return (
+        sub.groupby("match_id", sort=False)
+        .agg(
+            {
+                "season": "first",
+                "season_start_year": "first",
+                "target": "first",
+                **{c: "mean" for c in PCOLS},
+            }
+        )
+        .reset_index()
+        .assign(model=label)
+    )
 
 
 def _paired(preds: pd.DataFrame, a: str, b: str) -> dict:
     pa = preds[preds["model"] == a].set_index("match_id").sort_index()
     pb = preds[preds["model"] == b].set_index("match_id").loc[pa.index]
     y = pa["target"].to_numpy()
-    return {"a": a, "b": b, **paired_bootstrap(per_match_log_loss(pa[PCOLS].to_numpy(), y),
-                                               per_match_log_loss(pb[PCOLS].to_numpy(), y))}
+    return {
+        "a": a,
+        "b": b,
+        **paired_bootstrap(
+            per_match_log_loss(pa[PCOLS].to_numpy(), y), per_match_log_loss(pb[PCOLS].to_numpy(), y)
+        ),
+    }
 
 
 def run(protocol: dict) -> dict:
@@ -82,11 +106,13 @@ def run(protocol: dict) -> dict:
     test = seasons_between(table, *protocol["test_seasons"])
     logger.info("Final fit on %d matches, scoring %d test matches", len(train), len(test))
 
-    frames = [_predict(n, locked[n]["params"], locked[n]["features"], train, test, n)
-              for n in MODELS]
+    frames = [
+        _predict(n, locked[n]["params"], locked[n]["features"], train, test, n) for n in MODELS
+    ]
     preds = pd.concat(frames, ignore_index=True)
-    preds = pd.concat([preds, _ensemble(preds, protocol["ensemble_members"], "ensemble")],
-                      ignore_index=True)
+    preds = pd.concat(
+        [preds, _ensemble(preds, protocol["ensemble_members"], "ensemble")], ignore_index=True
+    )
     market = test[["match_id", "season", "season_start_year", "target"]].assign(model="market")
     market = market.join(pd.DataFrame(market_probabilities(test), columns=PCOLS, index=test.index))
     preds = pd.concat([preds, market], ignore_index=True)
@@ -102,8 +128,9 @@ def run(protocol: dict) -> dict:
     every = pd.concat([preds, expl], ignore_index=True)
     overall = metrics_table(every, ["model"]).sort_values("log_loss")
     by_season = metrics_table(every, ["model", "season"])
-    paired = pd.DataFrame([_paired(every, m, primary) for m in every["model"].unique()
-                           if m != primary])
+    paired = pd.DataFrame(
+        [_paired(every, m, primary) for m in every["model"].unique() if m != primary]
+    )
     p_primary = preds[preds["model"] == primary]
     ece = expected_calibration_error(p_primary[PCOLS].to_numpy(), p_primary["target"].to_numpy())
 
@@ -113,39 +140,67 @@ def run(protocol: dict) -> dict:
     enhanced = enhanced_art["model"]
     feats_core = enhanced_art["metadata"]["core_features"]
     enh = season_25[["match_id", "season", "season_start_year", "target"]].assign(model="enhanced")
-    enh = enh.join(pd.DataFrame(enhanced.predict_proba(season_25[feats_core], season_25),
-                                columns=PCOLS, index=season_25.index))
+    enh = enh.join(
+        pd.DataFrame(
+            enhanced.predict_proba(season_25[feats_core], season_25),
+            columns=PCOLS,
+            index=season_25.index,
+        )
+    )
     train_24 = seasons_between(table, first, 2024)
-    refit = [_predict(n, locked[n]["params"], locked[n]["features"], train_24, season_25,
-                      f"{n}_refit_2024") for n in ENSEMBLE_MEMBERS]
+    refit = [
+        _predict(
+            n, locked[n]["params"], locked[n]["features"], train_24, season_25, f"{n}_refit_2024"
+        )
+        for n in ENSEMBLE_MEMBERS
+    ]
     refit = pd.concat(refit, ignore_index=True)
-    refit = pd.concat([refit, _ensemble(refit, [f"{n}_refit_2024" for n in ENSEMBLE_MEMBERS],
-                                        "ensemble_refit_2024")], ignore_index=True)
+    refit = pd.concat(
+        [
+            refit,
+            _ensemble(refit, [f"{n}_refit_2024" for n in ENSEMBLE_MEMBERS], "ensemble_refit_2024"),
+        ],
+        ignore_index=True,
+    )
     comp = pd.concat([preds[preds["season_start_year"] == 2025], enh, refit], ignore_index=True)
     comp_metrics = metrics_table(comp, ["model"]).sort_values("log_loss")
-    comp_paired = pd.DataFrame([
-        _paired(comp, "enhanced", primary),
-        _paired(comp, "enhanced", f"{primary}_refit_2024" if primary in ENSEMBLE_MEMBERS
-                or primary == "ensemble" else primary),
-        _paired(comp, "enhanced", "logreg"),          # the enhanced model's own base
-        _paired(comp, "enhanced", "logreg_refit_2024"),
-    ])
+    comp_paired = pd.DataFrame(
+        [
+            _paired(comp, "enhanced", primary),
+            _paired(
+                comp,
+                "enhanced",
+                f"{primary}_refit_2024"
+                if primary in ENSEMBLE_MEMBERS or primary == "ensemble"
+                else primary,
+            ),
+            _paired(comp, "enhanced", "logreg"),  # the enhanced model's own base
+            _paired(comp, "enhanced", "logreg_refit_2024"),
+        ]
+    )
 
-    for name, df in [("overall", overall), ("by_season", by_season), ("paired", paired),
-                     ("confidence", confidence_table(preds, primary)),
-                     ("draws", draw_table(preds)), ("enhanced_2025", comp_metrics),
-                     ("enhanced_2025_paired", comp_paired)]:
+    for name, df in [
+        ("overall", overall),
+        ("by_season", by_season),
+        ("paired", paired),
+        ("confidence", confidence_table(preds, primary)),
+        ("draws", draw_table(preds)),
+        ("enhanced_2025", comp_metrics),
+        ("enhanced_2025_paired", comp_paired),
+    ]:
         df.to_csv(REPORTS / f"test_{name}.csv", index=False)
     (PROJECT_ROOT / "models" / "evaluation").mkdir(parents=True, exist_ok=True)
-    every.to_parquet(PROJECT_ROOT / "models" / "evaluation" / "test_predictions.parquet",
-                     index=False)
+    every.to_parquet(
+        PROJECT_ROOT / "models" / "evaluation" / "test_predictions.parquet", index=False
+    )
 
     headline = overall.set_index("model").loc[primary]
     return {
-        "executed_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "executed_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "primary_model": primary,
-        "headline": {k: float(headline[k]) for k in
-                     ["n", "log_loss", "brier", "rps", "accuracy", "macro_f1"]},
+        "headline": {
+            k: float(headline[k]) for k in ["n", "log_loss", "brier", "rps", "accuracy", "macro_f1"]
+        },
         "primary_ece": ece,
         "overall": overall.round(5).to_dict(orient="records"),
         "paired_vs_primary": paired.round(5).to_dict(orient="records"),

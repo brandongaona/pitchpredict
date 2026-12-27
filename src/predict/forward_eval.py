@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 
@@ -48,8 +48,7 @@ def check_integrity(protocol: dict, table: pd.DataFrame) -> dict[str, bool]:
 
 def evaluate_forward(protocol: dict, table: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     matches = table[table["season_start_year"] == protocol["forward_test_season"]]
-    frames = [predict_matches(load_production_model(name), matches)
-              for name in protocol["models"]]
+    frames = [predict_matches(load_production_model(name), matches) for name in protocol["models"]]
     market = matches[["match_id", "season", "season_start_year", "target"]].reset_index(drop=True)
     market[PCOLS] = market_probabilities(matches)
     # Results that only FPL has published so far carry no odds: the market is
@@ -59,8 +58,9 @@ def evaluate_forward(protocol: dict, table: pd.DataFrame) -> tuple[pd.DataFrame,
 
     def losses(model: str) -> pd.Series:
         p = preds[preds["model"] == model].set_index("match_id").sort_index()
-        return pd.Series(per_match_log_loss(p[PCOLS].to_numpy(), p["target"].to_numpy()),
-                         index=p.index)
+        return pd.Series(
+            per_match_log_loss(p[PCOLS].to_numpy(), p["target"].to_numpy()), index=p.index
+        )
 
     base = losses(PRIMARY)
     paired = {}
@@ -88,34 +88,53 @@ def main() -> None:
     overall = metrics_table(preds, ["model"]).sort_values("log_loss")
     final = n >= SEASON_MATCHES
     verdict = paired[CHALLENGER]
-    decision = (("poisson_v2 replaces poisson_v1" if verdict["ci_high"] < 0
-                 else "poisson_v1 stays production") if final
-                else "none (interim: no decision before season end)")
-    now = datetime.now(timezone.utc)
+    decision = (
+        (
+            "poisson_v2 replaces poisson_v1"
+            if verdict["ci_high"] < 0
+            else "poisson_v1 stays production"
+        )
+        if final
+        else "none (interim: no decision before season end)"
+    )
+    now = datetime.now(UTC)
     result = {
         "evaluated_at_utc": now.isoformat(timespec="seconds"),
         "status": "FINAL" if final else "INTERIM",
         "completed_matches": n,
         "fingerprints_match": integrity,
         "overall": overall.round(5).to_dict(orient="records"),
-        "paired_vs_poisson_v1": {m: {k: round(v, 5) for k, v in r.items()}
-                                 for m, r in paired.items()},
+        "paired_vs_poisson_v1": {
+            m: {k: round(v, 5) for k, v in r.items()} for m, r in paired.items()
+        },
         "draws": draw_table(preds).round(4).to_dict(orient="records"),
         "decision": decision,
     }
     FORWARD_DIR.mkdir(parents=True, exist_ok=True)
     (FORWARD_DIR / f"forward_results_{now:%Y%m%d}.json").write_text(
-        json.dumps(result, indent=2), encoding="utf-8")
+        json.dumps(result, indent=2), encoding="utf-8"
+    )
     history = FORWARD_DIR / "forward_history.csv"
-    row = pd.DataFrame([{"evaluated_at_utc": result["evaluated_at_utc"], "n": n,
-                         "status": result["status"],
-                         **{f"log_loss_{r['model']}": r["log_loss"] for r in result["overall"]},
-                         "v2_minus_v1": verdict["mean_diff"], "ci_low": verdict["ci_low"],
-                         "ci_high": verdict["ci_high"]}])
+    row = pd.DataFrame(
+        [
+            {
+                "evaluated_at_utc": result["evaluated_at_utc"],
+                "n": n,
+                "status": result["status"],
+                **{f"log_loss_{r['model']}": r["log_loss"] for r in result["overall"]},
+                "v2_minus_v1": verdict["mean_diff"],
+                "ci_low": verdict["ci_low"],
+                "ci_high": verdict["ci_high"],
+            }
+        ]
+    )
     row.to_csv(history, mode="a", header=not history.exists(), index=False)
     print(f"{result['status']}: {n} matches. Decision: {decision}")
-    print(overall[["model", "n", "log_loss", "brier", "rps", "accuracy"]].round(4)
-          .to_string(index=False))
+    print(
+        overall[["model", "n", "log_loss", "brier", "rps", "accuracy"]]
+        .round(4)
+        .to_string(index=False)
+    )
 
 
 if __name__ == "__main__":

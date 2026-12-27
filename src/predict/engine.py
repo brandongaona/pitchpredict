@@ -34,15 +34,19 @@ def load_production_model(name: str) -> dict[str, Any]:
     --restore`` has proved gives the registered predictions.
     """
     if not PROTOCOL_PATH.exists():
-        raise FileNotFoundError("No forward-test registration: run python -m src.predict.production")
+        raise FileNotFoundError(
+            "No forward-test registration: run python -m src.predict.production"
+        )
     protocol = json.loads(PROTOCOL_PATH.read_text(encoding="utf-8"))
     if name not in protocol["models"]:
         raise KeyError(f"{name!r} is not a registered model: {sorted(protocol['models'])}")
     entry = protocol["models"][name]
     path = PROJECT_ROOT / entry["file"]
     if not path.exists():
-        raise FileNotFoundError(f"{path.name} is missing: trained models are not in git. "
-                                "Run python -m src.predict.production --restore")
+        raise FileNotFoundError(
+            f"{path.name} is missing: trained models are not in git. "
+            "Run python -m src.predict.production --restore"
+        )
     if sha256(path) not in {entry["sha256"], restored_hashes().get(name)}:
         raise ModelIntegrityError(f"{path} differs from the registered model")
     return joblib.load(path)
@@ -56,16 +60,29 @@ def _scoreline_text(grid: np.ndarray, k: int) -> list[str]:
     return ["; ".join(f"{i // g}-{i % g} {flat[r, i]:.0%}" for i in top[r]) for r in range(n)]
 
 
-def predict_matches(artifact: dict[str, Any], features: pd.DataFrame,
-                    top_scorelines: int = 3) -> pd.DataFrame:
+def predict_matches(
+    artifact: dict[str, Any], features: pd.DataFrame, top_scorelines: int = 3
+) -> pd.DataFrame:
     """Probabilities, expected goals and likely scorelines for each row."""
     model = artifact["model"]
     X = features[artifact["features"]]
     proba = model.predict_proba(X)
     lam, mu = model.expected_goals(X)
     grid = model.score_matrix(X)
-    meta = [c for c in ["match_id", "season", "season_start_year", "match_date", "kickoff_utc",
-                        "home_team", "away_team", "target"] if c in features]
+    meta = [
+        c
+        for c in [
+            "match_id",
+            "season",
+            "season_start_year",
+            "match_date",
+            "kickoff_utc",
+            "home_team",
+            "away_team",
+            "target",
+        ]
+        if c in features
+    ]
     out = features[meta].reset_index(drop=True).copy()
     out[PCOLS] = proba
     out["exp_goals_home"] = lam

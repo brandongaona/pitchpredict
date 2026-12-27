@@ -69,8 +69,7 @@ def find_conflicts(merged: pd.DataFrame) -> pd.DataFrame:
         ).fillna(False),
         "status_mismatch": ~both["fpl_finished"].fillna(False),
         "date_mismatch": (
-            (both["match_date"] - _london_date(both["fpl_kickoff_utc"])).abs().dt.days
-            > max_days
+            (both["match_date"] - _london_date(both["fpl_kickoff_utc"])).abs().dt.days > max_days
         ).fillna(False),
         "kickoff_time_mismatch": (
             both["kickoff_utc"].notna()
@@ -80,9 +79,20 @@ def find_conflicts(merged: pd.DataFrame) -> pd.DataFrame:
     }
     frames = []
     for kind, mask in checks.items():
-        rows = both.loc[mask, [*MATCH_KEY, "match_date", "kickoff_utc", "fpl_kickoff_utc",
-                               "home_goals", "away_goals", "fpl_home_goals",
-                               "fpl_away_goals", "fpl_finished"]].copy()
+        rows = both.loc[
+            mask,
+            [
+                *MATCH_KEY,
+                "match_date",
+                "kickoff_utc",
+                "fpl_kickoff_utc",
+                "home_goals",
+                "away_goals",
+                "fpl_home_goals",
+                "fpl_away_goals",
+                "fpl_finished",
+            ],
+        ].copy()
         rows.insert(0, "conflict", kind)
         frames.append(rows)
     conflicts = pd.concat(frames, ignore_index=True)
@@ -153,23 +163,61 @@ def merge_sources(
     fixtures = merged[~completed_mask & merged["_in_fpl"]].copy()
     fixtures["status"] = "scheduled"
     # Strip any outcome columns from fixtures: they must not exist pre-match.
-    outcome_cols = [c for c in fd.columns if c not in
-                    {*MATCH_KEY, "season_start_year", "match_date", "kickoff_utc"}]
+    outcome_cols = [
+        c
+        for c in fd.columns
+        if c not in {*MATCH_KEY, "season_start_year", "match_date", "kickoff_utc"}
+    ]
     fixtures = fixtures.drop(columns=[c for c in outcome_cols if c in fixtures])
 
     match_cols = [
-        "match_id", "season", "season_start_year", "gameweek", "match_date",
-        "kickoff_utc", "kickoff_time_known", "home_team", "away_team", "status",
-        "home_goals", "away_goals", "result", "target", "result_source",
-        *[c for c in fd.columns if c not in
-          {*MATCH_KEY, "season_start_year", "match_date", "kickoff_utc",
-           "home_goals", "away_goals", "result", "result_source"}],
-        "has_fpl_stats", "fpl_match_id", "fpl_home_elo", "fpl_away_elo",
+        "match_id",
+        "season",
+        "season_start_year",
+        "gameweek",
+        "match_date",
+        "kickoff_utc",
+        "kickoff_time_known",
+        "home_team",
+        "away_team",
+        "status",
+        "home_goals",
+        "away_goals",
+        "result",
+        "target",
+        "result_source",
+        *[
+            c
+            for c in fd.columns
+            if c
+            not in {
+                *MATCH_KEY,
+                "season_start_year",
+                "match_date",
+                "kickoff_utc",
+                "home_goals",
+                "away_goals",
+                "result",
+                "result_source",
+            }
+        ],
+        "has_fpl_stats",
+        "fpl_match_id",
+        "fpl_home_elo",
+        "fpl_away_elo",
         *advanced_stat_columns(),
     ]
     fixture_cols = [
-        "match_id", "season", "season_start_year", "gameweek", "match_date",
-        "kickoff_utc", "kickoff_time_known", "home_team", "away_team", "status",
+        "match_id",
+        "season",
+        "season_start_year",
+        "gameweek",
+        "match_date",
+        "kickoff_utc",
+        "kickoff_time_known",
+        "home_team",
+        "away_team",
+        "status",
         "fpl_match_id",
     ]
     # Sort chronologically: by date first (kickoff time is missing pre-2019).
@@ -178,10 +226,15 @@ def merge_sources(
         .sort_values(["match_date", "kickoff_utc", "match_id"])
         .reset_index(drop=True)
     )
-    fixtures = fixtures[fixture_cols].sort_values(["kickoff_utc", "match_id"]).reset_index(drop=True)
+    fixtures = (
+        fixtures[fixture_cols].sort_values(["kickoff_utc", "match_id"]).reset_index(drop=True)
+    )
 
     logger.info(
         "merged: %d completed (%d from FPL only), %d upcoming fixtures, %d conflicts",
-        len(completed), int(fill.sum()), len(fixtures), len(conflicts),
+        len(completed),
+        int(fill.sum()),
+        len(fixtures),
+        len(conflicts),
     )
     return completed, fixtures, conflicts

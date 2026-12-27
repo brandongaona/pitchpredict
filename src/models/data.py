@@ -15,8 +15,14 @@ CLASS_NAMES = ["away_win", "draw", "home_win"]
 
 # Columns joined from matches.parquet. Goals are Poisson TARGETS, odds are the
 # market BENCHMARK, gameweek is for splitting: none of them is ever a feature.
-EXTRA_COLUMNS = ["home_goals", "away_goals", "gameweek",
-                 "odds_avg_home", "odds_avg_draw", "odds_avg_away"]
+EXTRA_COLUMNS = [
+    "home_goals",
+    "away_goals",
+    "gameweek",
+    "odds_avg_home",
+    "odds_avg_draw",
+    "odds_avg_away",
+]
 
 
 def load_model_table() -> pd.DataFrame:

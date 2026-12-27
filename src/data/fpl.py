@@ -58,8 +58,13 @@ ADVANCED_STATS: dict[str, str] = {
 
 # Columns that must be present for any season to be usable.
 REQUIRED_COLUMNS = {
-    "gameweek", "kickoff_time", "home_team", "away_team",
-    "home_score", "away_score", "finished",
+    "gameweek",
+    "kickoff_time",
+    "home_team",
+    "away_team",
+    "home_score",
+    "away_score",
+    "finished",
 }
 
 
@@ -156,6 +161,8 @@ def load_fpl() -> pd.DataFrame:
         frames.append(std)
         logger.info(
             "fpl %s: %d fixtures (%d finished)",
-            season, len(std), int(std["finished"].sum()),
+            season,
+            len(std),
+            int(std["finished"].sum()),
         )
     return pd.concat(frames, ignore_index=True)

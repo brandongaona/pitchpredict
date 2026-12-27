@@ -26,7 +26,7 @@ from src.models.data import CLASS_NAMES
 class VectorScaling:
     """3-parameter multiclass calibrator fitted by maximum likelihood."""
 
-    def fit(self, proba: np.ndarray, y: np.ndarray) -> "VectorScaling":
+    def fit(self, proba: np.ndarray, y: np.ndarray) -> VectorScaling:
         logp = np.log(np.clip(proba, 1e-12, None))
         onehot = np.eye(3)[np.asarray(y, dtype=int)]
 
@@ -34,8 +34,12 @@ class VectorScaling:
             a, b = theta[0], np.concatenate([[0.0], theta[1:]])
             return -np.mean(np.sum(onehot * log_softmax(a * logp + b, axis=1), axis=1))
 
-        result = minimize(nll, np.array([1.0, 0.0, 0.0]), method="L-BFGS-B",
-                          bounds=[(0.05, 20.0), (None, None), (None, None)])
+        result = minimize(
+            nll,
+            np.array([1.0, 0.0, 0.0]),
+            method="L-BFGS-B",
+            bounds=[(0.05, 20.0), (None, None), (None, None)],
+        )
         self.a_, self.b_ = float(result.x[0]), np.concatenate([[0.0], result.x[1:]])
         return self
 
@@ -58,7 +62,8 @@ def reliability_table(proba: np.ndarray, y: np.ndarray, n_bins: int = 10) -> pd.
         bins = pd.qcut(p, q=n_bins, duplicates="drop")
         frame = pd.DataFrame({"p": p, "hit": (y == k).astype(float), "bin": bins})
         grouped = frame.groupby("bin", observed=True).agg(
-            mean_predicted=("p", "mean"), observed=("hit", "mean"), n=("p", "size"))
+            mean_predicted=("p", "mean"), observed=("hit", "mean"), n=("p", "size")
+        )
         grouped["outcome"] = name
         rows.append(grouped.reset_index(drop=True))
     return pd.concat(rows, ignore_index=True)
@@ -74,8 +79,9 @@ def expected_calibration_error(proba: np.ndarray, y: np.ndarray, n_bins: int = 1
     return out
 
 
-def ece_noise_test(proba: np.ndarray, y: np.ndarray, n_bins: int = 10, n_sim: int = 2000,
-                   seed: int = 42) -> pd.DataFrame:
+def ece_noise_test(
+    proba: np.ndarray, y: np.ndarray, n_bins: int = 10, n_sim: int = 2000, seed: int = 42
+) -> pd.DataFrame:
     """Is the ECE larger than chance alone would give?
 
     ECE is never 0 in a finite sample, even for perfect probabilities. So
@@ -91,12 +97,18 @@ def ece_noise_test(proba: np.ndarray, y: np.ndarray, n_bins: int = 10, n_sim: in
         p = proba[:, k]
         bins = pd.qcut(p, q=n_bins, duplicates="drop").codes
         member = np.eye(bins.max() + 1)[bins]
-        gaps = ((drawn == k) - p) @ member                     # (n_sim, bins): sum of residuals
+        gaps = ((drawn == k) - p) @ member  # (n_sim, bins): sum of residuals
         simulated = np.abs(gaps).sum(axis=1) / len(p)
-        rows.append({"outcome": name, "mean_predicted": float(p.mean()),
-                     "observed_rate": float(np.mean(np.asarray(y) == k)), "ece": observed[name],
-                     "ece_if_calibrated": float(simulated.mean()),
-                     "p_value": float(np.mean(simulated >= observed[name]))})
+        rows.append(
+            {
+                "outcome": name,
+                "mean_predicted": float(p.mean()),
+                "observed_rate": float(np.mean(np.asarray(y) == k)),
+                "ece": observed[name],
+                "ece_if_calibrated": float(simulated.mean()),
+                "p_value": float(np.mean(simulated >= observed[name])),
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -105,8 +117,9 @@ def per_match_log_loss(proba: np.ndarray, y: np.ndarray) -> np.ndarray:
     return -np.log(np.clip(proba[np.arange(len(y)), np.asarray(y, dtype=int)], 1e-15, None))
 
 
-def paired_bootstrap(loss_a: np.ndarray, loss_b: np.ndarray, n_boot: int = 5000,
-                     seed: int = 42) -> dict:
+def paired_bootstrap(
+    loss_a: np.ndarray, loss_b: np.ndarray, n_boot: int = 5000, seed: int = 42
+) -> dict:
     """Bootstrap CI for mean(loss_a - loss_b) on the SAME matches.
 
     Pairing removes match-to-match difficulty (both models face the same
@@ -132,13 +145,16 @@ def main() -> None:
     """
     folder = PROJECT_ROOT / "models" / "evaluation"
     frames = []
-    for period, name in [("2018-2024 out-of-sample", "oos_predictions"),
-                         ("2024-2026 test", "test_predictions")]:
+    for period, name in [
+        ("2018-2024 out-of-sample", "oos_predictions"),
+        ("2024-2026 test", "test_predictions"),
+    ]:
         preds = pd.read_parquet(folder / f"{name}.parquet")
         for model in ("ensemble", "poisson", "market"):
             p = preds[preds["model"] == model]
-            table = ece_noise_test(p[["p_away", "p_draw", "p_home"]].to_numpy(),
-                                   p["target"].to_numpy())
+            table = ece_noise_test(
+                p[["p_away", "p_draw", "p_home"]].to_numpy(), p["target"].to_numpy()
+            )
             table.insert(0, "model", model)
             table.insert(0, "period", period)
             frames.append(table)

@@ -12,11 +12,19 @@ from src.features.feature_sets import CORE_GROUPS, feature_groups, select_featur
 
 
 def _match(mid, date, home, away, hg, ag, season="2030-2031", kickoff=None, **stats):
-    return {"match_id": mid, "season": season, "season_start_year": int(season[:4]),
-            "match_date": pd.Timestamp(date),
-            "kickoff_utc": pd.Timestamp(kickoff, tz="UTC") if kickoff else pd.NaT,
-            "home_team": home, "away_team": away, "home_goals": hg, "away_goals": ag,
-            "target": 2 if hg > ag else 1 if hg == ag else 0, **stats}
+    return {
+        "match_id": mid,
+        "season": season,
+        "season_start_year": int(season[:4]),
+        "match_date": pd.Timestamp(date),
+        "kickoff_utc": pd.Timestamp(kickoff, tz="UTC") if kickoff else pd.NaT,
+        "home_team": home,
+        "away_team": away,
+        "home_goals": hg,
+        "away_goals": ag,
+        "target": 2 if hg > ag else 1 if hg == ag else 0,
+        **stats,
+    }
 
 
 def _frame(rows):
@@ -33,11 +41,13 @@ def _by_id(df):
 
 # ---------------------------------------------------------------- Elo ----- #
 def test_elo_snapshot_is_pre_match_and_update_is_correct():
-    df = _frame([
-        _match("m1", "2030-08-10", "A", "B", 2, 0),
-        _match("m2", "2030-08-17", "A", "C", 1, 1),
-        _match("m3", "2030-08-17", "B", "D", 0, 0),
-    ])
+    df = _frame(
+        [
+            _match("m1", "2030-08-10", "A", "B", 2, 0),
+            _match("m2", "2030-08-17", "A", "C", 1, 1),
+            _match("m3", "2030-08-17", "B", "D", 0, 0),
+        ]
+    )
     f = _by_id(df)
     # First match: both clubs at the initial rating, before the result.
     assert f.loc["m1", "home_elo"] == 1500 and f.loc["m1", "away_elo"] == 1500
@@ -83,35 +93,70 @@ def test_elo_ratings_sum_is_conserved(league):
 # ------------------------------------------------------- home / away ------ #
 def test_home_and_away_stats_assigned_to_correct_team():
     """A scores 5 at home (m1) and 0 away (m2)."""
-    df = _frame([
-        _match("m1", "2030-08-10", "A", "B", 5, 0, home_shots=20, away_shots=3),
-        _match("m2", "2030-08-17", "C", "A", 2, 0, home_shots=10, away_shots=4),
-        _match("m3", "2030-08-24", "A", "C", 1, 1, home_shots=8, away_shots=9),
-        _match("m4", "2030-08-31", "B", "A", 0, 0, home_shots=6, away_shots=7),
-    ])
+    df = _frame(
+        [
+            _match("m1", "2030-08-10", "A", "B", 5, 0, home_shots=20, away_shots=3),
+            _match("m2", "2030-08-17", "C", "A", 2, 0, home_shots=10, away_shots=4),
+            _match("m3", "2030-08-24", "A", "C", 1, 1, home_shots=8, away_shots=9),
+            _match("m4", "2030-08-31", "B", "A", 0, 0, home_shots=6, away_shots=7),
+        ]
+    )
     f = _by_id(df)
     # m3: A at home, C away.
     assert f.loc["m3", "home_gf_avg_last3"] == pytest.approx(2.5)  # A: 5 and 0
     assert f.loc["m3", "home_shots_for_avg"] == pytest.approx(12)  # A: 20 and 4
-    assert f.loc["m3", "home_venue_gf_avg"] == 5                   # A's home games only
-    assert f.loc["m3", "away_gf_avg_last3"] == 2                   # C scored 2 in m2
-    assert math.isnan(f.loc["m3", "away_venue_gf_avg"])           # C never played away
+    assert f.loc["m3", "home_venue_gf_avg"] == 5  # A's home games only
+    assert f.loc["m3", "away_gf_avg_last3"] == 2  # C scored 2 in m2
+    assert math.isnan(f.loc["m3", "away_venue_gf_avg"])  # C never played away
     assert f.loc["m3", "away_venue_n"] == 0
     # m4: B at home, A away.
     assert f.loc["m4", "away_gf_avg_last3"] == pytest.approx(2.0)  # A: 5, 0, 1
-    assert f.loc["m4", "away_venue_gf_avg"] == 0                   # A's away games: m2 only
-    assert math.isnan(f.loc["m4", "home_venue_gf_avg"])           # B never played at home
-    assert f.loc["m4", "home_ga_avg_last3"] == 5                   # B conceded 5 in m1
+    assert f.loc["m4", "away_venue_gf_avg"] == 0  # A's away games: m2 only
+    assert math.isnan(f.loc["m4", "home_venue_gf_avg"])  # B never played at home
+    assert f.loc["m4", "home_ga_avg_last3"] == 5  # B conceded 5 in m1
+
 
 def test_shot_ratios_are_ratio_of_sums():
-    df = _frame([
-        _match("m1", "2030-08-10", "A", "B", 1, 0, home_shots=2, away_shots=5,
-               home_shots_on_target=1, away_shots_on_target=1),
-        _match("m2", "2030-08-17", "A", "C", 1, 0, home_shots=18, away_shots=5,
-               home_shots_on_target=9, away_shots_on_target=1),
-        _match("m3", "2030-08-24", "A", "D", 0, 0, home_shots=1, away_shots=1,
-               home_shots_on_target=1, away_shots_on_target=1),
-    ])
+    df = _frame(
+        [
+            _match(
+                "m1",
+                "2030-08-10",
+                "A",
+                "B",
+                1,
+                0,
+                home_shots=2,
+                away_shots=5,
+                home_shots_on_target=1,
+                away_shots_on_target=1,
+            ),
+            _match(
+                "m2",
+                "2030-08-17",
+                "A",
+                "C",
+                1,
+                0,
+                home_shots=18,
+                away_shots=5,
+                home_shots_on_target=9,
+                away_shots_on_target=1,
+            ),
+            _match(
+                "m3",
+                "2030-08-24",
+                "A",
+                "D",
+                0,
+                0,
+                home_shots=1,
+                away_shots=1,
+                home_shots_on_target=1,
+                away_shots_on_target=1,
+            ),
+        ]
+    )
     f = _by_id(df)
     assert f.loc["m3", "home_shot_conversion"] == pytest.approx(2 / 20)  # not mean(1/2, 1/18)
     assert f.loc["m3", "home_shot_accuracy"] == pytest.approx(10 / 20)
@@ -121,9 +166,17 @@ def test_shot_ratios_are_ratio_of_sums():
 def test_missing_history_is_nan_with_zero_counts():
     df = _frame([_match("m1", "2030-08-10", "A", "B", 1, 0)])
     row = _by_id(df).loc["m1"]
-    for col in ["home_ppg_last5", "home_gf_avg_last10", "home_venue_ppg", "home_shots_for_avg",
-                "home_xg_for_avg", "home_days_since_last_match", "h2h_home_ppg",
-                "home_league_position", "home_unbeaten_streak"]:
+    for col in [
+        "home_ppg_last5",
+        "home_gf_avg_last10",
+        "home_venue_ppg",
+        "home_shots_for_avg",
+        "home_xg_for_avg",
+        "home_days_since_last_match",
+        "h2h_home_ppg",
+        "home_league_position",
+        "home_unbeaten_streak",
+    ]:
         assert math.isnan(row[col]), col
     for col in ["home_n_last5", "home_venue_n", "home_adv_n", "h2h_n", "home_season_played"]:
         assert row[col] == 0, col
@@ -132,22 +185,26 @@ def test_missing_history_is_nan_with_zero_counts():
 
 def test_missing_stats_are_not_treated_as_zero():
     """Matches without shot data must not drag shot averages towards 0."""
-    df = _frame([
-        _match("m1", "2030-08-10", "A", "B", 1, 0, home_shots=10, away_shots=4),
-        _match("m2", "2030-08-17", "A", "C", 1, 0, home_shots=np.nan, away_shots=np.nan),
-        _match("m3", "2030-08-24", "A", "D", 0, 0, home_shots=1, away_shots=1),
-    ])
+    df = _frame(
+        [
+            _match("m1", "2030-08-10", "A", "B", 1, 0, home_shots=10, away_shots=4),
+            _match("m2", "2030-08-17", "A", "C", 1, 0, home_shots=np.nan, away_shots=np.nan),
+            _match("m3", "2030-08-24", "A", "D", 0, 0, home_shots=1, away_shots=1),
+        ]
+    )
     assert _by_id(df).loc["m3", "home_shots_for_avg"] == 10
 
 
 # ---------------------------------------------------- standings / h2h ----- #
 def test_standings_before_match():
-    df = _frame([
-        _match("m1", "2030-08-10", "A", "B", 3, 0),
-        _match("m2", "2030-08-10", "C", "D", 1, 1),
-        _match("m3", "2030-08-17", "B", "C", 0, 0),
-        _match("m4", "2030-08-17", "D", "A", 0, 2),
-    ])
+    df = _frame(
+        [
+            _match("m1", "2030-08-10", "A", "B", 3, 0),
+            _match("m2", "2030-08-10", "C", "D", 1, 1),
+            _match("m3", "2030-08-17", "B", "C", 0, 0),
+            _match("m4", "2030-08-17", "D", "A", 0, 2),
+        ]
+    )
     f = _by_id(df)
     # After round 1: A 3 pts (+3), C/D 1 pt (C ahead by name), B 0.
     assert f.loc["m3", "home_league_position"] == 4  # B
@@ -156,11 +213,13 @@ def test_standings_before_match():
 
 
 def test_head_to_head_from_current_home_perspective():
-    df = _frame([
-        _match("m1", "2030-08-10", "A", "B", 3, 0),
-        _match("m2", "2030-08-17", "B", "A", 2, 1),
-        _match("m3", "2030-08-24", "B", "A", 0, 0, season="2030-2031"),
-    ])
+    df = _frame(
+        [
+            _match("m1", "2030-08-10", "A", "B", 3, 0),
+            _match("m2", "2030-08-17", "B", "A", 2, 1),
+            _match("m3", "2030-08-24", "B", "A", 0, 0, season="2030-2031"),
+        ]
+    )
     # Third meeting is not allowed in one season by the duplicate check, so
     # put it in the next season.
     df.loc[2, ["season", "season_start_year"]] = ["2031-2032", 2031]
@@ -184,10 +243,12 @@ def test_every_feature_has_one_group_and_no_forbidden_columns(league):
 
 def test_rest_days_are_capped():
     """A club returning after years away must not produce a huge outlier."""
-    df = _frame([
-        _match("m1", "2030-08-10", "A", "B", 1, 0),
-        _match("m2", "2034-08-12", "A", "C", 1, 0, season="2034-2035"),
-    ])
+    df = _frame(
+        [
+            _match("m1", "2030-08-10", "A", "B", 1, 0),
+            _match("m2", "2034-08-12", "A", "C", 1, 0, season="2034-2035"),
+        ]
+    )
     assert _by_id(df).loc["m2", "home_days_since_last_match"] == 21
 
 

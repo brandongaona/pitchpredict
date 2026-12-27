@@ -49,9 +49,8 @@ def cross_check(matches: pd.DataFrame, kaggle: pd.DataFrame) -> pd.DataFrame:
     joined = matches[[*MATCH_KEY, "match_date", "home_goals", "away_goals"]].merge(
         kaggle, on=MATCH_KEY, how="inner", suffixes=("", "_kaggle")
     )
-    joined["score_agrees"] = (
-        (joined["home_goals"] == joined["kaggle_home_goals"])
-        & (joined["away_goals"] == joined["kaggle_away_goals"])
+    joined["score_agrees"] = (joined["home_goals"] == joined["kaggle_home_goals"]) & (
+        joined["away_goals"] == joined["kaggle_away_goals"]
     )
     joined["date_agrees"] = joined["match_date"] == joined["match_date_kaggle"]
     return joined

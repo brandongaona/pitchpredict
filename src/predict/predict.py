@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import argparse
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pandas as pd
 
@@ -43,8 +43,9 @@ def next_match_per_team(fixtures: pd.DataFrame, now: pd.Timestamp, days: int) ->
     """
     stale = fixtures[fixtures["cutoff_utc"] <= now]
     if len(stale):
-        logger.warning("%d fixtures already started but have no result: refresh the data",
-                       len(stale))
+        logger.warning(
+            "%d fixtures already started but have no result: refresh the data", len(stale)
+        )
     ordered = fixtures.sort_values(["cutoff_utc", "match_id"])
     seen: set[str] = set()
     keep = []
@@ -68,7 +69,7 @@ def main() -> None:
         raise SystemExit(f"--days is capped at {cfg['max_days_ahead']} (see module docstring)")
 
     assert_features_current()
-    now = pd.Timestamp(datetime.now(timezone.utc))
+    now = pd.Timestamp(datetime.now(UTC))
     fixtures = pd.read_parquet(project_path("processed") / "features_fixtures.parquet")
     window = next_match_per_team(fixtures, now, args.days)
     if window.empty:
@@ -80,13 +81,26 @@ def main() -> None:
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     preds.drop(columns=["target"], errors="ignore").to_csv(
-        OUT_DIR / f"predictions_{now:%Y%m%d}.csv", index=False)
+        OUT_DIR / f"predictions_{now:%Y%m%d}.csv", index=False
+    )
     log = OUT_DIR / "prediction_log.csv"
     preds.drop(columns=["target"], errors="ignore").to_csv(
-        log, mode="a", header=not log.exists(), index=False)
+        log, mode="a", header=not log.exists(), index=False
+    )
 
-    show = preds[["kickoff_utc", "home_team", "away_team", "p_home", "p_draw", "p_away",
-                  "exp_goals_home", "exp_goals_away", "top_scorelines"]].copy()
+    show = preds[
+        [
+            "kickoff_utc",
+            "home_team",
+            "away_team",
+            "p_home",
+            "p_draw",
+            "p_away",
+            "exp_goals_home",
+            "exp_goals_away",
+            "top_scorelines",
+        ]
+    ].copy()
     show["kickoff_utc"] = pd.to_datetime(show["kickoff_utc"]).dt.strftime("%a %d %b %H:%M")
     print(show.round(3).to_string(index=False))
 

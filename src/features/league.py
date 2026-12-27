@@ -72,17 +72,20 @@ class HeadToHeadProcessor:
 
     def update(self, match: Any) -> None:
         key = frozenset((match.home_team, match.away_team))
-        self.meetings[key].append(
-            (match.home_team, int(match.home_goals), int(match.away_goals))
-        )
+        self.meetings[key].append((match.home_team, int(match.home_goals), int(match.away_goals)))
 
     def snapshot(self, target: Any) -> dict[str, float]:
         home = target["home_team"]
         past = self.meetings.get(frozenset((home, target["away_team"])), ())
         n = len(past)
         if not n:
-            return {"h2h_n": 0.0, "h2h_home_win_rate": NAN, "h2h_draw_rate": NAN,
-                    "h2h_home_ppg": NAN, "h2h_home_gd_avg": NAN}
+            return {
+                "h2h_n": 0.0,
+                "h2h_home_win_rate": NAN,
+                "h2h_draw_rate": NAN,
+                "h2h_home_ppg": NAN,
+                "h2h_home_gd_avg": NAN,
+            }
         wins = draws = points = gd = 0
         for venue_home, hg, ag in past:
             # Goals from the current home team's point of view.
@@ -91,8 +94,13 @@ class HeadToHeadProcessor:
             draws += gf == ga
             points += 3 if gf > ga else 1 if gf == ga else 0
             gd += gf - ga
-        return {"h2h_n": float(n), "h2h_home_win_rate": wins / n, "h2h_draw_rate": draws / n,
-                "h2h_home_ppg": points / n, "h2h_home_gd_avg": gd / n}
+        return {
+            "h2h_n": float(n),
+            "h2h_home_win_rate": wins / n,
+            "h2h_draw_rate": draws / n,
+            "h2h_home_ppg": points / n,
+            "h2h_home_gd_avg": gd / n,
+        }
 
 
 class SeasonContextProcessor:

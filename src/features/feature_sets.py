@@ -15,19 +15,34 @@ _RULES: list[tuple[str, str]] = [
     ("elo", r"^(home_elo|away_elo|elo_diff|elo_home_expected_score)$"),
     ("h2h", r"^h2h_"),
     ("venue", r"^(home|away)_venue_"),
-    ("standings", r"^((home|away)_(season_played|league_position|season_ppg|season_gd_per_game)"
-                  r"|position_diff|season_ppg_diff)$"),
-    ("context", r"^((home|away)_(days_since_last_match|matches_last_window_days|is_promoted)"
-                r"|rest_days_diff|no_crowd)$"),
-    ("advanced", r"^((home|away)_(adv_n|xg_|npxg_|set_piece_xg_|big_chances_|possession_avg"
-                 r"|pass_accuracy|cross_accuracy|long_ball|accurate_long_balls|tackles_won"
-                 r"|interceptions|blocks|clearances|aerial_duel|finishing_overperformance"
-                 r"|goals_conceded_vs_xga)|xg_exp_goals_proxy_(home|away)|possession_diff|xg_diff)"),
-    ("attack_defence", r"^((home|away)_(shots_|sot_|corners_|shot_conversion|shot_accuracy"
-                       r"|sot_conceded_conversion|clean_sheet_rate)|exp_goals_proxy_(home|away))"),
-    ("form_goals", r"^((home|away)_(n_last|ppg_last|win_rate_last|draw_rate_last|loss_rate_last"
-                   r"|gf_avg_last|ga_avg_last|gd_avg_last|weighted_ppg|unbeaten_streak)"
-                   r"|ppg_diff_last|gd_avg_diff_last|weighted_ppg_diff)"),
+    (
+        "standings",
+        r"^((home|away)_(season_played|league_position|season_ppg|season_gd_per_game)"
+        r"|position_diff|season_ppg_diff)$",
+    ),
+    (
+        "context",
+        r"^((home|away)_(days_since_last_match|matches_last_window_days|is_promoted)"
+        r"|rest_days_diff|no_crowd)$",
+    ),
+    (
+        "advanced",
+        r"^((home|away)_(adv_n|xg_|npxg_|set_piece_xg_|big_chances_|possession_avg"
+        r"|pass_accuracy|cross_accuracy|long_ball|accurate_long_balls|tackles_won"
+        r"|interceptions|blocks|clearances|aerial_duel|finishing_overperformance"
+        r"|goals_conceded_vs_xga)|xg_exp_goals_proxy_(home|away)|possession_diff|xg_diff)",
+    ),
+    (
+        "attack_defence",
+        r"^((home|away)_(shots_|sot_|corners_|shot_conversion|shot_accuracy"
+        r"|sot_conceded_conversion|clean_sheet_rate)|exp_goals_proxy_(home|away))",
+    ),
+    (
+        "form_goals",
+        r"^((home|away)_(n_last|ppg_last|win_rate_last|draw_rate_last|loss_rate_last"
+        r"|gf_avg_last|ga_avg_last|gd_avg_last|weighted_ppg|unbeaten_streak)"
+        r"|ppg_diff_last|gd_avg_diff_last|weighted_ppg_diff)",
+    ),
 ]
 
 CORE_GROUPS = ["form_goals", "elo", "venue", "h2h", "attack_defence", "standings", "context"]
@@ -35,7 +50,13 @@ ENHANCED_GROUPS = [*CORE_GROUPS, "advanced"]
 
 # Never allowed as model inputs (outcomes, identifiers, market odds, source Elo).
 FORBIDDEN_PATTERNS = [
-    r"^target$", r"^result", r"goals$", r"^ht_", r"^odds_", r"^fpl_", r"^referee$",
+    r"^target$",
+    r"^result",
+    r"goals$",
+    r"^ht_",
+    r"^odds_",
+    r"^fpl_",
+    r"^referee$",
     r"^(home|away)_(shots|shots_on_target|corners|fouls|yellow_cards|red_cards|xg|possession)$",
 ]
 

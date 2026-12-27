@@ -37,9 +37,16 @@ ADVANCED_FOR_AGAINST = [
 ]
 # Team's own per-match value (no "against" side).
 ADVANCED_OWN = [
-    "possession", "pass_accuracy_pct", "cross_accuracy_pct",
-    "long_ball_accuracy_pct", "accurate_long_balls", "tackles_won",
-    "interceptions", "blocks", "clearances", "aerial_duel_success_pct",
+    "possession",
+    "pass_accuracy_pct",
+    "cross_accuracy_pct",
+    "long_ball_accuracy_pct",
+    "accurate_long_balls",
+    "tackles_won",
+    "interceptions",
+    "blocks",
+    "clearances",
+    "aerial_duel_success_pct",
 ]
 
 
@@ -64,7 +71,7 @@ def team_records(match: Any) -> tuple[dict, dict]:
     hg, ag = int(match.home_goals), int(match.away_goals)
     date = pd.Timestamp(match.match_date)
     records = []
-    for side, other, gf, ga in (("home", "away", hg, ag), ("away", "home", ag, hg)):
+    for side, _, gf, ga in (("home", "away", hg, ag), ("away", "home", ag, hg)):
         rec = {
             "date": date,
             "is_home": side == "home",
@@ -124,12 +131,16 @@ class TeamFormProcessor:
             last = recs[-w:]
             n = len(last)
             out[f"n_last{w}"] = float(n)
-            for key, col in (("ppg", "points"), ("win_rate", "win"), ("draw_rate", "draw"),
-                             ("loss_rate", "loss"), ("gf_avg", "gf"), ("ga_avg", "ga")):
+            for key, col in (
+                ("ppg", "points"),
+                ("win_rate", "win"),
+                ("draw_rate", "draw"),
+                ("loss_rate", "loss"),
+                ("gf_avg", "gf"),
+                ("ga_avg", "ga"),
+            ):
                 out[f"{key}_last{w}"] = sum(r[col] for r in last) / n if n else NAN
-            out[f"gd_avg_last{w}"] = (
-                out[f"gf_avg_last{w}"] - out[f"ga_avg_last{w}"] if n else NAN
-            )
+            out[f"gd_avg_last{w}"] = out[f"gf_avg_last{w}"] - out[f"ga_avg_last{w}"] if n else NAN
         # Exponentially weighted points per game: weight 0.5 ** (age / halflife).
         if recs:
             weights = [0.5 ** (age / self.halflife) for age in range(len(recs))][::-1]
@@ -139,7 +150,7 @@ class TeamFormProcessor:
         return out
 
     def _stats(self, recs: list[dict]) -> dict[str, float]:
-        last = recs[-self.stats_window:]
+        last = recs[-self.stats_window :]
         out = {}
         for name, _, _ in CORE_FOR_AGAINST:
             out[f"{name}_for_avg"] = _mean([r[f"{name}_for"] for r in last])
@@ -188,8 +199,10 @@ class TeamFormProcessor:
     def snapshot(self, target: Any) -> dict[str, float]:
         target_date = pd.Timestamp(target["match_date"])
         out: dict[str, float] = {}
-        for prefix, team, is_home in (("home", target["home_team"], True),
-                                      ("away", target["away_team"], False)):
+        for prefix, team, is_home in (
+            ("home", target["home_team"], True),
+            ("away", target["away_team"], False),
+        ):
             recs = list(self.history[team])
             features = {
                 **self._form(recs),

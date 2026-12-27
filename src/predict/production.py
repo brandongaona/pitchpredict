@@ -23,7 +23,7 @@ import argparse
 import hashlib
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import joblib
 import numpy as np
@@ -51,8 +51,10 @@ def model_specs(halflife_days: float | None) -> dict[str, dict]:
     """The frozen models: v1, v2 and v2's two parts on their own (secondary)."""
     base = v1_spec()
     alpha = base["params"]["alpha"]
+
     def spec(**extra):
         return {"params": {"alpha": alpha, **extra}, "features": base["features"]}
+
     return {
         "poisson_v1": spec(),
         "poisson_v2": spec(dixon_coles=True, halflife_days=halflife_days),
@@ -91,9 +93,15 @@ def tune_v2(table: pd.DataFrame) -> pd.DataFrame:
                 proba = model.predict_proba(valid[base["features"]])
                 losses.append(per_match_log_loss(proba, valid["target"].to_numpy()).mean())
                 rhos.append(model.rho_)
-            rows.append({"halflife_days": halflife, "dixon_coles": dc,
-                         "cv_log_loss": float(np.mean(losses)), "mean_rho": float(np.mean(rhos)),
-                         **{f"season_{first + i}": v for i, v in enumerate(losses)}})
+            rows.append(
+                {
+                    "halflife_days": halflife,
+                    "dixon_coles": dc,
+                    "cv_log_loss": float(np.mean(losses)),
+                    "mean_rho": float(np.mean(rhos)),
+                    **{f"season_{first + i}": v for i, v in enumerate(losses)},
+                }
+            )
             logger.info("half-life %-6s DC %-5s CV log loss %.4f", halflife, dc, np.mean(losses))
     return pd.DataFrame(rows)
 
@@ -129,7 +137,9 @@ def freeze(force: bool = False, reason: str = "") -> dict:
         previous = json.loads(PROTOCOL_PATH.read_text(encoding="utf-8"))
         evaluated = list(FORWARD_DIR.glob("forward_results_*.json"))
         if evaluated:
-            raise SystemExit("The forward test has already been scored; it cannot be re-registered.")
+            raise SystemExit(
+                "The forward test has already been scored; it cannot be re-registered."
+            )
     cfg = load_config()
     prod = cfg["production"]
     table = load_model_table()
@@ -161,7 +171,7 @@ def freeze(force: bool = False, reason: str = "") -> dict:
         logger.info("Froze %s (rho %.4f)", name, model.rho_)
 
     protocol = {
-        "registered_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "registered_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "forward_test_season": season,
         "training_seasons": prod["train"],
         "training_matches": int(len(train)),
@@ -169,29 +179,33 @@ def freeze(force: bool = False, reason: str = "") -> dict:
         "models": models,
         "v2_halflife_days": halflife,
         "v2_tuning": "expanding-window CV on seasons "
-                     f"{prod['v2']['tune_seasons'][0]}..{prod['v2']['tune_seasons'][1]} "
-                     "(see v2_tuning.csv); the forward-test season is never used",
+        f"{prod['v2']['tune_seasons'][0]}..{prod['v2']['tune_seasons'][1]} "
+        "(see v2_tuning.csv); the forward-test season is never used",
         "evaluation_matches": "every completed 2026-27 Premier League match",
         "primary_comparison": "poisson_v2 vs poisson_v1: mean per-match log-loss difference, "
-                              "paired bootstrap 95% CI (5000 resamples, seed 42)",
+        "paired bootstrap 95% CI (5000 resamples, seed 42)",
         "decision_rule": "at season end (all 380 matches), poisson_v2 replaces poisson_v1 as "
-                         "production only if the upper end of the 95% CI is below 0; "
-                         "otherwise poisson_v1 stays",
+        "production only if the upper end of the 95% CI is below 0; "
+        "otherwise poisson_v1 stays",
         "interim_looks": "allowed and labelled interim; no model, parameter or rule may change "
-                         "because of them, and no decision is taken before season end",
-        "secondary": ["poisson_v2_dc_only and poisson_v2_decay_only (which part helps)",
-                      "market benchmark (normalised inverse average odds)",
-                      "Brier, RPS, accuracy, draw calibration"],
+        "because of them, and no decision is taken before season end",
+        "secondary": [
+            "poisson_v2_dc_only and poisson_v2_decay_only (which part helps)",
+            "market benchmark (normalised inverse average odds)",
+            "Brier, RPS, accuracy, draw calibration",
+        ],
     }
     history = (previous or {}).get("registration_history", [])
     if previous:
-        history = history + [{
-            "registered_at_utc": previous["registered_at_utc"],
-            "v2_halflife_days": previous["v2_halflife_days"],
-            "v2_tuning": previous["v2_tuning"],
-            "superseded_because": reason,
-            "scored_before_superseded": False,
-        }]
+        history = history + [
+            {
+                "registered_at_utc": previous["registered_at_utc"],
+                "v2_halflife_days": previous["v2_halflife_days"],
+                "v2_tuning": previous["v2_tuning"],
+                "superseded_because": reason,
+                "scored_before_superseded": False,
+            }
+        ]
     protocol["registration_history"] = history
     PROTOCOL_PATH.write_text(json.dumps(protocol, indent=2), encoding="utf-8")
     return protocol
@@ -211,8 +225,11 @@ def restore() -> list[str]:
     must reproduce the registered fingerprint, otherwise nothing is saved.
     """
     protocol = json.loads(PROTOCOL_PATH.read_text(encoding="utf-8"))
-    missing = {name: entry for name, entry in protocol["models"].items()
-               if not (PRODUCTION_DIR / f"{name}.joblib").exists()}
+    missing = {
+        name: entry
+        for name, entry in protocol["models"].items()
+        if not (PRODUCTION_DIR / f"{name}.joblib").exists()
+    }
     if not missing:
         return []
     table = load_model_table()
@@ -223,10 +240,16 @@ def restore() -> list[str]:
         model = build_model("poisson", entry["params"]).fit(train[features], train)
         reference = table[table["season_start_year"] == entry["fingerprint_season"]]
         if fingerprint(model, reference, features) != entry["fingerprint"]:
-            raise RuntimeError(f"{name}: the refit does not reproduce the registered predictions "
-                               "(different source data or library versions); nothing was saved")
-        artifacts[name] = {"model": model, "name": name, "params": entry["params"],
-                           "features": features}
+            raise RuntimeError(
+                f"{name}: the refit does not reproduce the registered predictions "
+                "(different source data or library versions); nothing was saved"
+            )
+        artifacts[name] = {
+            "model": model,
+            "name": name,
+            "params": entry["params"],
+            "features": features,
+        }
     PRODUCTION_DIR.mkdir(parents=True, exist_ok=True)
     hashes = restored_hashes()
     for name, artifact in artifacts.items():
@@ -239,10 +262,12 @@ def restore() -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Freeze production models (once).")
-    parser.add_argument("--restore", action="store_true",
-                        help="rebuild missing model files from the registration")
-    parser.add_argument("--force", action="store_true",
-                        help="re-register (only before any forward-test scoring)")
+    parser.add_argument(
+        "--restore", action="store_true", help="rebuild missing model files from the registration"
+    )
+    parser.add_argument(
+        "--force", action="store_true", help="re-register (only before any forward-test scoring)"
+    )
     parser.add_argument("--reason", default="", help="why it is re-registered (recorded)")
     args = parser.parse_args()
     setup_logging()

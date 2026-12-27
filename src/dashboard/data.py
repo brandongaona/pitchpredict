@@ -9,7 +9,7 @@ scores the forward test (that only happens in src.predict.forward_eval).
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import numpy as np
 import pandas as pd
@@ -21,7 +21,7 @@ from src.predict.production import FORWARD_DIR, PROTOCOL_PATH
 
 REPORTS = project_path("reports")
 PROCESSED = project_path("processed")
-MAX_SHOWN_GOALS = 5     # scoreline grid shows 0..5; the rest is folded into "6+"
+MAX_SHOWN_GOALS = 5  # scoreline grid shows 0..5; the rest is folded into "6+"
 
 
 def primary_model_name() -> str:
@@ -39,21 +39,25 @@ def load_match_features() -> pd.DataFrame:
 def freshness(matches: pd.DataFrame) -> dict:
     """When the data was built and the latest result it contains."""
     schema = json.loads((PROCESSED / "feature_schema.json").read_text())
-    return {"built_at_utc": schema["built_at_utc"],
-            "latest_result": pd.to_datetime(matches["match_date"]).max()}
+    return {
+        "built_at_utc": schema["built_at_utc"],
+        "latest_result": pd.to_datetime(matches["match_date"]).max(),
+    }
 
 
-def upcoming_predictions(fixtures: pd.DataFrame, now: pd.Timestamp | None = None,
-                         model_name: str | None = None) -> tuple[pd.DataFrame, dict]:
+def upcoming_predictions(
+    fixtures: pd.DataFrame, now: pd.Timestamp | None = None, model_name: str | None = None
+) -> tuple[pd.DataFrame, dict]:
     """Each team's next fixture, predicted by the production model."""
-    now = now or pd.Timestamp(datetime.now(timezone.utc))
+    now = now or pd.Timestamp(datetime.now(UTC))
     days = load_config()["production"]["max_days_ahead"]
     window = next_match_per_team(fixtures, now, days)
     artifact = load_production_model(model_name or primary_model_name())
     if window.empty:
         return pd.DataFrame(), artifact
     preds = predict_matches(artifact, window).merge(
-        window[["match_id", "home_elo", "away_elo"]], on="match_id", how="left")
+        window[["match_id", "home_elo", "away_elo"]], on="match_id", how="left"
+    )
     return preds, artifact
 
 
@@ -74,10 +78,12 @@ def scoreline_grid(artifact: dict, fixture: pd.DataFrame) -> pd.DataFrame:
 def current_elo(fixtures: pd.DataFrame) -> pd.DataFrame:
     """Each club's rating going into its next fixture (= its current rating)."""
     cols = ["cutoff_utc", "team", "elo"]
-    ratings = pd.concat([
-        fixtures[["cutoff_utc", "home_team", "home_elo"]].set_axis(cols, axis=1),
-        fixtures[["cutoff_utc", "away_team", "away_elo"]].set_axis(cols, axis=1),
-    ]).sort_values("cutoff_utc", kind="stable")   # home and away rows interleaved by time
+    ratings = pd.concat(
+        [
+            fixtures[["cutoff_utc", "home_team", "home_elo"]].set_axis(cols, axis=1),
+            fixtures[["cutoff_utc", "away_team", "away_elo"]].set_axis(cols, axis=1),
+        ]
+    ).sort_values("cutoff_utc", kind="stable")  # home and away rows interleaved by time
     first = ratings.groupby("team", sort=False)["elo"].first().reset_index()
     return first.sort_values("elo", ascending=False).reset_index(drop=True)
 
@@ -85,10 +91,12 @@ def current_elo(fixtures: pd.DataFrame) -> pd.DataFrame:
 def elo_history(matches: pd.DataFrame) -> pd.DataFrame:
     """Long table (date, team, elo): every club's pre-match rating over time."""
     cols = ["match_date", "season"]
-    long = pd.concat([
-        matches[cols + ["home_team", "home_elo"]].set_axis(cols + ["team", "elo"], axis=1),
-        matches[cols + ["away_team", "away_elo"]].set_axis(cols + ["team", "elo"], axis=1),
-    ])
+    long = pd.concat(
+        [
+            matches[cols + ["home_team", "home_elo"]].set_axis(cols + ["team", "elo"], axis=1),
+            matches[cols + ["away_team", "away_elo"]].set_axis(cols + ["team", "elo"], axis=1),
+        ]
+    )
     long["match_date"] = pd.to_datetime(long["match_date"])
     return long.sort_values(["team", "match_date"]).reset_index(drop=True)
 
@@ -96,10 +104,15 @@ def elo_history(matches: pd.DataFrame) -> pd.DataFrame:
 def performance_tables() -> dict[str, pd.DataFrame]:
     """Phase 4 outputs: out-of-sample 2018-24, the one-time test, reliability."""
     models = REPORTS / "models"
-    names = {"oos": "phase4_overall.csv", "test": "test_overall.csv",
-             "test_by_season": "test_by_season.csv", "oos_by_season": "phase4_by_season.csv",
-             "reliability": "phase4_reliability.csv", "test_confidence": "test_confidence.csv",
-             "test_paired": "test_paired.csv"}
+    names = {
+        "oos": "phase4_overall.csv",
+        "test": "test_overall.csv",
+        "test_by_season": "test_by_season.csv",
+        "oos_by_season": "phase4_by_season.csv",
+        "reliability": "phase4_reliability.csv",
+        "test_confidence": "test_confidence.csv",
+        "test_paired": "test_paired.csv",
+    }
     return {k: pd.read_csv(models / v) for k, v in names.items() if (models / v).exists()}
 
 
@@ -124,8 +137,12 @@ def prediction_track_record(matches: pd.DataFrame) -> pd.DataFrame:
     log_path = REPORTS / "predictions" / "prediction_log.csv"
     if not log_path.exists():
         return pd.DataFrame()
-    log = (pd.read_csv(log_path).sort_values("predicted_at_utc", kind="stable")
-           .drop_duplicates(["match_id", "model"], keep="last").reset_index(drop=True))
+    log = (
+        pd.read_csv(log_path)
+        .sort_values("predicted_at_utc", kind="stable")
+        .drop_duplicates(["match_id", "model"], keep="last")
+        .reset_index(drop=True)
+    )
     results = matches[["match_id", "target"]].rename(columns={"target": "outcome"})
     out = log.merge(results, on="match_id", how="left")
     played = out["outcome"].notna()

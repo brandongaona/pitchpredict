@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.merge import make_match_id, result_from_goals, RESULT_TO_TARGET
+from src.data.merge import RESULT_TO_TARGET, make_match_id, result_from_goals
 
 
 def round_robin(teams: list[str]) -> list[list[tuple[str, str]]]:
@@ -39,25 +39,37 @@ def make_league(seed: int = 0) -> pd.DataFrame:
             date = start + pd.Timedelta(weeks=r)
             for slot, (home, away) in enumerate(rnd):
                 kickoff = (
-                    date + pd.Timedelta(hours=11, minutes=30) if slot == 0
-                    else date + pd.Timedelta(hours=14)
-                ).tz_localize("UTC") if timed else pd.NaT
+                    (
+                        date + pd.Timedelta(hours=11, minutes=30)
+                        if slot == 0
+                        else date + pd.Timedelta(hours=14)
+                    ).tz_localize("UTC")
+                    if timed
+                    else pd.NaT
+                )
                 hg, ag = rng.poisson(1.5), rng.poisson(1.1)
-                rows.append({
-                    "season": season, "season_start_year": int(season[:4]),
-                    "match_date": date, "kickoff_utc": kickoff,
-                    "home_team": home, "away_team": away,
-                    "home_goals": hg, "away_goals": ag,
-                    "home_shots": hg * 3 + rng.integers(5, 12),
-                    "away_shots": ag * 3 + rng.integers(4, 10),
-                    "home_shots_on_target": hg + rng.integers(1, 4),
-                    "away_shots_on_target": ag + rng.integers(1, 4),
-                    "home_corners": rng.integers(2, 9), "away_corners": rng.integers(1, 7),
-                    "home_xg": hg * 0.8 + rng.random() if timed else np.nan,
-                    "away_xg": ag * 0.8 + rng.random() if timed else np.nan,
-                    "home_possession": 55.0 if timed else np.nan,
-                    "away_possession": 45.0 if timed else np.nan,
-                })
+                rows.append(
+                    {
+                        "season": season,
+                        "season_start_year": int(season[:4]),
+                        "match_date": date,
+                        "kickoff_utc": kickoff,
+                        "home_team": home,
+                        "away_team": away,
+                        "home_goals": hg,
+                        "away_goals": ag,
+                        "home_shots": hg * 3 + rng.integers(5, 12),
+                        "away_shots": ag * 3 + rng.integers(4, 10),
+                        "home_shots_on_target": hg + rng.integers(1, 4),
+                        "away_shots_on_target": ag + rng.integers(1, 4),
+                        "home_corners": rng.integers(2, 9),
+                        "away_corners": rng.integers(1, 7),
+                        "home_xg": hg * 0.8 + rng.random() if timed else np.nan,
+                        "away_xg": ag * 0.8 + rng.random() if timed else np.nan,
+                        "home_possession": 55.0 if timed else np.nan,
+                        "away_possession": 45.0 if timed else np.nan,
+                    }
+                )
     df = pd.DataFrame(rows)
     df["kickoff_utc"] = pd.to_datetime(df["kickoff_utc"], utc=True)
     for col in ["home_goals", "away_goals"]:

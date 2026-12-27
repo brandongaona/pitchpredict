@@ -23,7 +23,7 @@ import itertools
 import json
 import logging
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import joblib
@@ -78,8 +78,9 @@ def tune(name: str, df: pd.DataFrame, features: list[str]) -> tuple[dict, pd.Dat
             assert_no_test_rows(train, valid)
             model = build_model(name, params).fit(train[features], train)
             scores = evaluate(valid["target"].to_numpy(), model.predict_proba(valid[features]))
-            rows.append({"model": name, "params": json.dumps(params), "fold_season": season,
-                         **scores})
+            rows.append(
+                {"model": name, "params": json.dumps(params), "fold_season": season, **scores}
+            )
     cv = pd.DataFrame(rows)
     mean = cv.groupby("params")["log_loss"].mean()
     best = json.loads(mean.idxmin())
@@ -89,8 +90,13 @@ def tune(name: str, df: pd.DataFrame, features: list[str]) -> tuple[dict, pd.Dat
 
 def _git_commit() -> str:
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT,
-                              capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
@@ -103,8 +109,9 @@ def save_artifact(folder: str, name: str, model: Any, metadata: dict) -> None:
     (out / f"{name}.json").write_text(json.dumps(metadata, indent=2, default=str), encoding="utf-8")
 
 
-def _metadata(name: str, params: dict, features: list[str], train: pd.DataFrame,
-              extra: dict) -> dict:
+def _metadata(
+    name: str, params: dict, features: list[str], train: pd.DataFrame, extra: dict
+) -> dict:
     return {
         "model": name,
         "params": params,
@@ -115,7 +122,7 @@ def _metadata(name: str, params: dict, features: list[str], train: pd.DataFrame,
         "training_cutoff_utc": str(train["cutoff_utc"].max()),
         "n_train": int(len(train)),
         "data_timestamp": data_timestamp(),
-        "trained_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "trained_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_commit": _git_commit(),
         "random_state": load_config()["models"]["random_state"],
         "versions": {"sklearn": sklearn.__version__, "xgboost": xgboost.__version__},
@@ -129,8 +136,12 @@ def train_core(table: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     train, valid = splits["train"], splits["validation"]
     assert_no_test_rows(train, valid)
     core_features = core_feature_list(table)
-    logger.info("Core: %d train rows, %d validation rows, %d features",
-                len(train), len(valid), len(core_features))
+    logger.info(
+        "Core: %d train rows, %d validation rows, %d features",
+        len(train),
+        len(valid),
+        len(core_features),
+    )
 
     results, cv_tables, best_params = [], [], {}
     predictions = valid[["match_id", "season", "target"]].copy()
@@ -145,23 +156,47 @@ def train_core(table: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
         model = build_model(name, params).fit(train[features], train)
         proba = model.predict_proba(valid[features])
         scores = evaluate(y_valid, proba)
-        results.append({"model": name, "params": json.dumps(params),
-                        "cv_log_loss": cv_best["log_loss"].mean(),
-                        "cv_log_loss_std": cv_best["log_loss"].std(), **scores})
+        results.append(
+            {
+                "model": name,
+                "params": json.dumps(params),
+                "cv_log_loss": cv_best["log_loss"].mean(),
+                "cv_log_loss_std": cv_best["log_loss"].std(),
+                **scores,
+            }
+        )
         predictions[[f"{name}_p_away", f"{name}_p_draw", f"{name}_p_home"]] = proba
-        save_artifact("core", name, model, _metadata(
-            name, params, features, train,
-            {"cv_log_loss": float(cv_best["log_loss"].mean()), "validation": scores}))
+        save_artifact(
+            "core",
+            name,
+            model,
+            _metadata(
+                name,
+                params,
+                features,
+                train,
+                {"cv_log_loss": float(cv_best["log_loss"].mean()), "validation": scores},
+            ),
+        )
 
     # Market benchmark on the same matches (never a model input).
     market = market_probabilities(valid)
     ok = ~np.isnan(market).any(axis=1)
-    market_cv = np.mean([
-        evaluate(v["target"].to_numpy(), market_probabilities(v)).get("log_loss")
-        for _, _, v in expanding_folds(train)
-    ])
-    results.append({"model": "market_benchmark", "params": "{}", "cv_log_loss": market_cv,
-                    "cv_log_loss_std": np.nan, **evaluate(y_valid[ok], market[ok])})
+    market_cv = np.mean(
+        [
+            evaluate(v["target"].to_numpy(), market_probabilities(v)).get("log_loss")
+            for _, _, v in expanding_folds(train)
+        ]
+    )
+    results.append(
+        {
+            "model": "market_benchmark",
+            "params": "{}",
+            "cv_log_loss": market_cv,
+            "cv_log_loss_std": np.nan,
+            **evaluate(y_valid[ok], market[ok]),
+        }
+    )
     predictions[["market_p_away", "market_p_draw", "market_p_home"]] = market
 
     out = PROJECT_ROOT / "models" / "core"
@@ -176,8 +211,9 @@ def gameweek_fold(season: pd.DataFrame, first: int, last: int) -> tuple[pd.DataF
     played in GW24, so the kickoff time must also precede the validation block.
     """
     val_rows = season[season["gameweek"].between(first, last)]
-    fit_rows = season[(season["gameweek"] < first)
-                      & (season["cutoff_utc"] < val_rows["cutoff_utc"].min())]
+    fit_rows = season[
+        (season["gameweek"] < first) & (season["cutoff_utc"] < val_rows["cutoff_utc"].min())
+    ]
     return fit_rows, val_rows
 
 
@@ -201,27 +237,49 @@ def train_enhanced(table: pd.DataFrame, best_params: dict) -> pd.DataFrame:
     for alpha in cfg["alpha_grid"]:
         for first, last in cfg["cv_gameweek_blocks"]:
             fit_rows, val_rows = gameweek_fold(season, first, last)
-            model = StackedEnhancedModel(base, features, alpha).fit(fit_rows[core_features], fit_rows)
+            model = StackedEnhancedModel(base, features, alpha).fit(
+                fit_rows[core_features], fit_rows
+            )
             y = val_rows["target"].to_numpy()
             enhanced = evaluate(y, model.predict_proba(val_rows[core_features], val_rows))
             base_only = evaluate(y, base.predict_proba(val_rows[core_features]))
-            rows.append({"alpha": alpha, "block": f"GW{first}-{last}", "n": enhanced["n"],
-                         "enhanced_log_loss": enhanced["log_loss"],
-                         "base_log_loss": base_only["log_loss"]})
+            rows.append(
+                {
+                    "alpha": alpha,
+                    "block": f"GW{first}-{last}",
+                    "n": enhanced["n"],
+                    "enhanced_log_loss": enhanced["log_loss"],
+                    "base_log_loss": base_only["log_loss"],
+                }
+            )
     cv = pd.DataFrame(rows)
     cv["delta"] = cv["enhanced_log_loss"] - cv["base_log_loss"]
     best_alpha = float(cv.groupby("alpha")["enhanced_log_loss"].mean().idxmin())
     final = StackedEnhancedModel(base, features, best_alpha).fit(season[core_features], season)
-    save_artifact("enhanced", "stacked_logreg", final, _metadata(
-        "stacked_enhanced", {"alpha": best_alpha, "base_model": base_name,
-                             "base_params": best_params[base_name]},
-        features, season,
-        {"base_train_seasons": sorted(base_rows["season"].unique().tolist()),
-         "core_features": core_features,
-         "coefficients": {"intercepts": final.logit_.b_.tolist(),
-                          "weights": dict(zip(features, final.logit_.w_.T.tolist()))}}))
-    logger.info("Enhanced: best alpha %s, mean delta vs base %.4f", best_alpha,
-                cv[cv["alpha"] == best_alpha]["delta"].mean())
+    save_artifact(
+        "enhanced",
+        "stacked_logreg",
+        final,
+        _metadata(
+            "stacked_enhanced",
+            {"alpha": best_alpha, "base_model": base_name, "base_params": best_params[base_name]},
+            features,
+            season,
+            {
+                "base_train_seasons": sorted(base_rows["season"].unique().tolist()),
+                "core_features": core_features,
+                "coefficients": {
+                    "intercepts": final.logit_.b_.tolist(),
+                    "weights": dict(zip(features, final.logit_.w_.T.tolist())),
+                },
+            },
+        ),
+    )
+    logger.info(
+        "Enhanced: best alpha %s, mean delta vs base %.4f",
+        best_alpha,
+        cv[cv["alpha"] == best_alpha]["delta"].mean(),
+    )
     return cv
 
 
@@ -232,8 +290,17 @@ def write_report(results: pd.DataFrame, cv: pd.DataFrame, enhanced_cv: pd.DataFr
     cv.to_csv(out / "phase3_core_cv.csv", index=False)
     enhanced_cv.to_csv(out / "phase3_enhanced_cv.csv", index=False)
 
-    cols = ["model", "params", "cv_log_loss", "log_loss", "brier", "rps", "accuracy",
-            "macro_f1", "draw_predicted_rate"]
+    cols = [
+        "model",
+        "params",
+        "cv_log_loss",
+        "log_loss",
+        "brier",
+        "rps",
+        "accuracy",
+        "macro_f1",
+        "draw_predicted_rate",
+    ]
     lines = [
         "# Phase 3 model comparison",
         "",
@@ -253,14 +320,23 @@ def write_report(results: pd.DataFrame, cv: pd.DataFrame, enhanced_cv: pd.DataFr
         cells = [f"{v:.4f}" if isinstance(v, float) else str(v) for v in row]
         lines.append("| " + " | ".join(cells) + " |")
     summary = enhanced_cv.groupby("alpha")[["enhanced_log_loss", "base_log_loss", "delta"]].mean()
-    lines += ["", "## Enhanced model (gameweek-block CV inside 2024-25)", "",
-              "| alpha | enhanced log loss | core-base log loss | delta |", "|---|---|---|---|"]
+    lines += [
+        "",
+        "## Enhanced model (gameweek-block CV inside 2024-25)",
+        "",
+        "| alpha | enhanced log loss | core-base log loss | delta |",
+        "|---|---|---|---|",
+    ]
     for alpha, r in summary.iterrows():
-        lines.append(f"| {alpha:g} | {r.enhanced_log_loss:.4f} | {r.base_log_loss:.4f} | "
-                     f"{r.delta:+.4f} |")
-    lines += ["", f"Blocks: {sorted(enhanced_cv['block'].unique())}, "
-              f"{int(enhanced_cv.groupby('alpha')['n'].sum().iloc[0])} matches in total. "
-              "Small sample: differences of a few thousandths are within noise."]
+        lines.append(
+            f"| {alpha:g} | {r.enhanced_log_loss:.4f} | {r.base_log_loss:.4f} | {r.delta:+.4f} |"
+        )
+    lines += [
+        "",
+        f"Blocks: {sorted(enhanced_cv['block'].unique())}, "
+        f"{int(enhanced_cv.groupby('alpha')['n'].sum().iloc[0])} matches in total. "
+        "Small sample: differences of a few thousandths are within noise.",
+    ]
     (out / "phase3_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -271,8 +347,22 @@ def main() -> None:
     enhanced_cv = train_enhanced(table, best)
     write_report(results, cv, enhanced_cv)
     pd.set_option("display.width", 200)
-    print(results[["model", "cv_log_loss", "log_loss", "brier", "rps", "accuracy",
-                   "macro_f1", "draw_predicted_rate"]].round(4).to_string(index=False))
+    print(
+        results[
+            [
+                "model",
+                "cv_log_loss",
+                "log_loss",
+                "brier",
+                "rps",
+                "accuracy",
+                "macro_f1",
+                "draw_predicted_rate",
+            ]
+        ]
+        .round(4)
+        .to_string(index=False)
+    )
 
 
 if __name__ == "__main__":

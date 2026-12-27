@@ -4,15 +4,25 @@ Strategy: perturb data that a feature must NOT depend on, rebuild, and check
 the feature values did not change.
 """
 
-import numpy as np
 import pandas as pd
 import pytest
 
 from src.features.build import build_features, feature_columns
 
-OUTCOME_COLS = ["home_goals", "away_goals", "home_shots", "away_shots",
-                "home_shots_on_target", "away_shots_on_target", "home_corners",
-                "away_corners", "home_xg", "away_xg", "home_possession", "away_possession"]
+OUTCOME_COLS = [
+    "home_goals",
+    "away_goals",
+    "home_shots",
+    "away_shots",
+    "home_shots_on_target",
+    "away_shots_on_target",
+    "home_corners",
+    "away_corners",
+    "home_xg",
+    "away_xg",
+    "home_possession",
+    "away_possession",
+]
 
 
 def _perturb(df: pd.DataFrame, mask: pd.Series) -> pd.DataFrame:
@@ -177,4 +187,6 @@ def test_incomplete_history_rejected(league):
 
 def test_results_shuffled_input_order_gives_same_features(league):
     shuffled = league.sample(frac=1, random_state=42)
-    pd.testing.assert_frame_equal(_features(league), _features(shuffled).loc[_features(league).index])
+    pd.testing.assert_frame_equal(
+        _features(league), _features(shuffled).loc[_features(league).index]
+    )

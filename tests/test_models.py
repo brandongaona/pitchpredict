@@ -6,7 +6,7 @@ import pytest
 from scipy.optimize import check_grad
 from scipy.special import log_softmax
 
-from src.models.data import CLASSES, core_feature_list, expanding_folds
+from src.models.data import core_feature_list, expanding_folds
 from src.models.enhanced import OffsetMultinomialLogit, StackedEnhancedModel
 from src.models.estimators import PoissonOutcomeModel, build_model, proba_in_class_order
 from src.models.metrics import (
@@ -85,9 +85,10 @@ def test_poisson_outcome_probabilities():
     p = model.predict_proba(X)
     np.testing.assert_allclose(p.sum(axis=1), 1)
     assert p[0, 0] == pytest.approx(p[0, 2])  # equal rates -> symmetric
-    assert p[1, 2] > p[1, 0]                  # stronger home attack
+    assert p[1, 2] > p[1, 0]  # stronger home attack
     # Draw probability for equal rates matches the closed form sum_k pmf(k)^2.
     from scipy.stats import poisson
+
     k = np.arange(11)
     expected_draw = np.sum(poisson.pmf(k, 1.3) ** 2)
     assert p[0, 1] == pytest.approx(expected_draw / poisson.cdf(10, 1.3) ** 2, rel=1e-6)
@@ -99,14 +100,26 @@ def _toy_frame(n=240, seed=0):
     hg = rng.poisson(np.exp(0.3 + 0.4 * strength))
     ag = rng.poisson(np.exp(0.1 - 0.4 * strength))
     target = np.where(hg > ag, 2, np.where(hg == ag, 1, 0))
-    return pd.DataFrame({"strength": strength, "noise": rng.normal(size=n),
-                         "home_goals": hg, "away_goals": ag, "target": target})
+    return pd.DataFrame(
+        {
+            "strength": strength,
+            "noise": rng.normal(size=n),
+            "home_goals": hg,
+            "away_goals": ag,
+            "target": target,
+        }
+    )
 
 
-@pytest.mark.parametrize("name,params", [
-    ("dummy", {}), ("logreg", {"alpha": 10}), ("poisson", {"alpha": 1.0}),
-    ("xgboost", {"max_depth": 2, "n_estimators": 30, "learning_rate": 0.1}),
-])
+@pytest.mark.parametrize(
+    "name,params",
+    [
+        ("dummy", {}),
+        ("logreg", {"alpha": 10}),
+        ("poisson", {"alpha": 1.0}),
+        ("xgboost", {"max_depth": 2, "n_estimators": 30, "learning_rate": 0.1}),
+    ],
+)
 def test_every_model_returns_valid_ordered_probabilities(name, params):
     df = _toy_frame()
     X = df[["strength", "noise"]].copy()
@@ -151,8 +164,9 @@ def test_offset_logit_large_penalty_falls_back_to_base():
     z = rng.normal(size=(n, 2))
     model = OffsetMultinomialLogit(alpha=1e5).fit(np.log(base), z, y)
     assert np.abs(model.w_).max() < 1e-3
-    np.testing.assert_allclose(model.predict_proba(np.log(base), z).mean(0),
-                               np.bincount(y, minlength=3) / n, atol=0.02)
+    np.testing.assert_allclose(
+        model.predict_proba(np.log(base), z).mean(0), np.bincount(y, minlength=3) / n, atol=0.02
+    )
 
 
 def test_offset_logit_learns_informative_feature():
@@ -196,6 +210,7 @@ def test_test_season_rows_are_blocked():
 
 def test_core_features_exclude_targets_odds_and_advanced(league):
     from src.features.build import build_features
+
     built = build_features(league)
     for col in ["home_goals", "away_goals", "odds_avg_home", "gameweek"]:
         built[col] = 1
@@ -208,6 +223,7 @@ def test_core_features_exclude_targets_odds_and_advanced(league):
 def _goal_frame(n=6000, lam=1.4, mu=1.1, rho=0.0, seed=0, start="2015-01-01"):
     """Goals sampled from the Dixon-Coles joint distribution with constant rates."""
     from scipy.stats import poisson as pois
+
     rng = np.random.default_rng(seed)
     g = np.arange(11)
     grid = pois.pmf(g, lam)[:, None] * pois.pmf(g, mu)[None, :]
@@ -217,17 +233,22 @@ def _goal_frame(n=6000, lam=1.4, mu=1.1, rho=0.0, seed=0, start="2015-01-01"):
     grid[1, 1] *= 1 - rho
     grid /= grid.sum()
     idx = rng.choice(grid.size, size=n, p=grid.ravel())
-    frame = pd.DataFrame({
-        "noise": rng.normal(size=n),
-        "home_goals": idx // 11, "away_goals": idx % 11,
-        "cutoff_utc": pd.date_range(start, periods=n, freq="D", tz="UTC"),
-    })
+    frame = pd.DataFrame(
+        {
+            "noise": rng.normal(size=n),
+            "home_goals": idx // 11,
+            "away_goals": idx % 11,
+            "cutoff_utc": pd.date_range(start, periods=n, freq="D", tz="UTC"),
+        }
+    )
     return frame
 
 
 def test_dixon_coles_recovers_rho():
     frame = _goal_frame(n=20000, rho=-0.15)
-    model = build_model("poisson", {"alpha": 1e-6, "dixon_coles": True}).fit(frame[["noise"]], frame)
+    model = build_model("poisson", {"alpha": 1e-6, "dixon_coles": True}).fit(
+        frame[["noise"]], frame
+    )
     assert model.rho_ == pytest.approx(-0.15, abs=0.04)
 
 
@@ -267,4 +288,5 @@ def test_time_decay_follows_a_trend():
     decayed = build_model("poisson", {"alpha": 1e-6, "halflife_days": 180}).fit(X, frame)
     recent = X.tail(100)
     assert abs(decayed.expected_goals(recent)[0].mean() - 1.2) < abs(
-        flat.expected_goals(recent)[0].mean() - 1.2)
+        flat.expected_goals(recent)[0].mean() - 1.2
+    )

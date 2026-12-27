@@ -50,15 +50,27 @@ COLUMN_MAP: dict[str, str] = {
 
 # Market-average pre-match odds: the column family changed in 2019/20.
 AVG_ODDS_SOURCES: list[tuple[str, str, str]] = [
-    ("AvgH", "AvgD", "AvgA"),      # 2019/20 onwards (Football-Data's own average)
-    ("BbAvH", "BbAvD", "BbAvA"),   # up to 2018/19 (BetBrain average)
+    ("AvgH", "AvgD", "AvgA"),  # 2019/20 onwards (Football-Data's own average)
+    ("BbAvH", "BbAvD", "BbAvA"),  # up to 2018/19 (BetBrain average)
 ]
 
 INTEGER_COLUMNS = [
-    "home_goals", "away_goals", "ht_home_goals", "ht_away_goals",
-    "home_shots", "away_shots", "home_shots_on_target", "away_shots_on_target",
-    "home_fouls", "away_fouls", "home_corners", "away_corners",
-    "home_yellow_cards", "away_yellow_cards", "home_red_cards", "away_red_cards",
+    "home_goals",
+    "away_goals",
+    "ht_home_goals",
+    "ht_away_goals",
+    "home_shots",
+    "away_shots",
+    "home_shots_on_target",
+    "away_shots_on_target",
+    "home_fouls",
+    "away_fouls",
+    "home_corners",
+    "away_corners",
+    "home_yellow_cards",
+    "away_yellow_cards",
+    "home_red_cards",
+    "away_red_cards",
 ]
 
 

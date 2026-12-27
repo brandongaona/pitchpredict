@@ -15,9 +15,8 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-import numpy as np
 import pandas as pd
 
 from src.config import load_config, project_path, setup_logging
@@ -39,8 +38,17 @@ logger = logging.getLogger(__name__)
 # are dropped before the timeline runs, so a target's own result can't leak.
 TARGET_META = ["match_id", "season", "match_date", "kickoff_utc", "home_team", "away_team"]
 OPTIONAL_META = ["prediction_cutoff_utc"]
-OUTPUT_META = ["match_id", "season", "season_start_year", "match_date", "kickoff_utc",
-               "cutoff_utc", "home_team", "away_team", "status"]
+OUTPUT_META = [
+    "match_id",
+    "season",
+    "season_start_year",
+    "match_date",
+    "kickoff_utc",
+    "cutoff_utc",
+    "home_team",
+    "away_team",
+    "status",
+]
 
 
 def _processors(params: dict | None) -> list:
@@ -66,9 +74,8 @@ def _add_matchup_features(df: pd.DataFrame) -> pd.DataFrame:
     out["exp_goals_proxy_away"] = (out["away_gf_avg_last10"] + out["home_ga_avg_last10"]) / 2
     out["xg_exp_goals_proxy_home"] = (out["home_xg_for_avg"] + out["away_xg_against_avg"]) / 2
     out["xg_exp_goals_proxy_away"] = (out["away_xg_for_avg"] + out["home_xg_against_avg"]) / 2
-    out["xg_diff"] = (
-        (out["home_xg_for_avg"] - out["home_xg_against_avg"])
-        - (out["away_xg_for_avg"] - out["away_xg_against_avg"])
+    out["xg_diff"] = (out["home_xg_for_avg"] - out["home_xg_against_avg"]) - (
+        out["away_xg_for_avg"] - out["away_xg_against_avg"]
     )
     out["possession_diff"] = out["home_possession_avg"] - out["away_possession_avg"]
     # Positive = home team higher in the table (smaller position number).
@@ -103,24 +110,26 @@ def build_features(
 
     meta_cols = TARGET_META + [c for c in OPTIONAL_META if c in fixtures]
     targets = pd.concat(
-        [matches[TARGET_META].assign(status="completed"),
-         fixtures[[c for c in meta_cols if c in fixtures]].assign(status="scheduled")],
+        [
+            matches[TARGET_META].assign(status="completed"),
+            fixtures[[c for c in meta_cols if c in fixtures]].assign(status="scheduled"),
+        ],
         ignore_index=True,
     )
     duplicates = find_duplicate_matches(targets)
     if not duplicates.empty:
         raise ValueError(f"Duplicate matches in input:\n{duplicates[TARGET_META]}")
 
-    features = run_timeline(
-        targets.drop(columns=["status"]), matches, _processors(params)
-    )
+    features = run_timeline(targets.drop(columns=["status"]), matches, _processors(params))
     features = _add_matchup_features(features)
 
     out = pd.concat([targets[["status"]], features], axis=1)
     out = pd.concat([targets[TARGET_META], out], axis=1)
     out["season_start_year"] = out["season"].str[:4].astype(int)
     target_map = matches.set_index("match_id")["target"] if "target" in matches else None
-    out["target"] = out["match_id"].map(target_map).astype("Int64") if target_map is not None else pd.NA
+    out["target"] = (
+        out["match_id"].map(target_map).astype("Int64") if target_map is not None else pd.NA
+    )
 
     feature_cols = feature_columns(out)
     assert_no_forbidden(feature_cols)
@@ -154,11 +163,14 @@ def assert_features_current() -> None:
     """
     processed = project_path("processed")
     schema = json.loads((processed / "feature_schema.json").read_text(encoding="utf-8"))
-    current = source_fingerprint(pd.read_parquet(processed / "matches.parquet"),
-                                 pd.read_parquet(processed / "fixtures_upcoming.parquet"))
+    current = source_fingerprint(
+        pd.read_parquet(processed / "matches.parquet"),
+        pd.read_parquet(processed / "fixtures_upcoming.parquet"),
+    )
     if schema.get("source_fingerprint") != current:
-        raise StaleFeaturesError("Features are out of date with the match data: "
-                                 "run `python -m src.features.build`")
+        raise StaleFeaturesError(
+            "Features are out of date with the match data: run `python -m src.features.build`"
+        )
 
 
 def main() -> None:
@@ -176,7 +188,7 @@ def main() -> None:
     cols = feature_columns(features)
     groups = feature_groups(cols)
     schema = {
-        "built_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "built_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "source_fingerprint": source_fingerprint(matches, fixtures),
         "data_last_match_date": str(matches["match_date"].max().date()),
         "n_completed": int(len(done)),
@@ -187,10 +199,12 @@ def main() -> None:
         "enhanced_groups": ENHANCED_GROUPS,
         "feature_params": load_config()["features"],
     }
-    (processed / "feature_schema.json").write_text(json.dumps(schema, indent=2, default=str),
-                                                   encoding="utf-8")
-    logger.info("Built %d features for %d matches and %d fixtures",
-                len(cols), len(done), len(upcoming))
+    (processed / "feature_schema.json").write_text(
+        json.dumps(schema, indent=2, default=str), encoding="utf-8"
+    )
+    logger.info(
+        "Built %d features for %d matches and %d fixtures", len(cols), len(done), len(upcoming)
+    )
     for group, members in groups.items():
         logger.info("  %-15s %3d features", group, len(members))
     logger.info("Elo check: final top 5 %s", _top_elo(features))
@@ -200,9 +214,12 @@ def _top_elo(features: pd.DataFrame) -> list[tuple[str, float]]:
     last = features[features["status"] == "scheduled"].head(10)
     if last.empty:
         return []
-    ratings = pd.concat([last.set_index("home_team")["home_elo"],
-                         last.set_index("away_team")["away_elo"]])
-    return [(t, round(float(r), 1)) for t, r in ratings.sort_values(ascending=False).head(5).items()]
+    ratings = pd.concat(
+        [last.set_index("home_team")["home_elo"], last.set_index("away_team")["away_elo"]]
+    )
+    return [
+        (t, round(float(r), 1)) for t, r in ratings.sort_values(ascending=False).head(5).items()
+    ]
 
 
 if __name__ == "__main__":

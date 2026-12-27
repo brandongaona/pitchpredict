@@ -32,10 +32,10 @@ class OffsetMultinomialLogit:
 
     def _unpack(self, theta: np.ndarray, d: int) -> tuple[np.ndarray, np.ndarray]:
         b = np.concatenate([[0.0], theta[: N_CLASSES - 1]])
-        w = np.vstack([np.zeros(d), theta[N_CLASSES - 1:].reshape(N_CLASSES - 1, d)])
+        w = np.vstack([np.zeros(d), theta[N_CLASSES - 1 :].reshape(N_CLASSES - 1, d)])
         return b, w
 
-    def fit(self, offset: np.ndarray, z: np.ndarray, y: np.ndarray) -> "OffsetMultinomialLogit":
+    def fit(self, offset: np.ndarray, z: np.ndarray, y: np.ndarray) -> OffsetMultinomialLogit:
         n, d = z.shape
         onehot = np.eye(N_CLASSES)[y]
 
@@ -44,7 +44,7 @@ class OffsetMultinomialLogit:
             logp = log_softmax(offset + b + z @ w.T, axis=1)
             nll = -np.sum(onehot * logp) / n
             loss = nll + 0.5 * self.alpha * np.sum(w**2) / n
-            resid = (np.exp(logp) - onehot) / n          # d(nll)/d(logits)
+            resid = (np.exp(logp) - onehot) / n  # d(nll)/d(logits)
             grad_b = resid.sum(axis=0)[1:]
             grad_w = (resid.T @ z)[1:] + self.alpha * w[1:] / n
             return loss, np.concatenate([grad_b, grad_w.ravel()])
@@ -52,8 +52,13 @@ class OffsetMultinomialLogit:
         theta0 = np.zeros((N_CLASSES - 1) * (1 + d))
         # Tight tolerances: with a large alpha the default stopping rule can
         # quit before the (unpenalised) intercepts have converged.
-        result = minimize(objective, theta0, jac=True, method="L-BFGS-B",
-                          options={"ftol": 1e-14, "gtol": 1e-9, "maxiter": 10_000})
+        result = minimize(
+            objective,
+            theta0,
+            jac=True,
+            method="L-BFGS-B",
+            options={"ftol": 1e-14, "gtol": 1e-9, "maxiter": 10_000},
+        )
         if not result.success:
             raise RuntimeError(f"Enhanced model did not converge: {result.message}")
         self.b_, self.w_ = self._unpack(result.x, d)
@@ -67,7 +72,7 @@ class StackedEnhancedModel:
     """Core model + offset logit on standardized advanced features."""
 
     def __init__(self, base_model, features: list[str], alpha: float) -> None:
-        self.base_model = base_model          # already fitted, never refit here
+        self.base_model = base_model  # already fitted, never refit here
         self.features = features
         self.alpha = alpha
 
@@ -78,7 +83,7 @@ class StackedEnhancedModel:
     def _offset(self, X_core: pd.DataFrame) -> np.ndarray:
         return np.log(np.clip(self.base_model.predict_proba(X_core), 1e-12, None))
 
-    def fit(self, X_core: pd.DataFrame, frame: pd.DataFrame) -> "StackedEnhancedModel":
+    def fit(self, X_core: pd.DataFrame, frame: pd.DataFrame) -> StackedEnhancedModel:
         adv = frame[self.features].astype(float)
         self.mean_ = adv.mean()
         self.std_ = adv.std(ddof=0).replace(0, 1.0).fillna(1.0)
