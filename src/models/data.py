@@ -7,7 +7,7 @@ import json
 import pandas as pd
 
 from src.config import load_config, project_path
-from src.features.build import feature_columns
+from src.features.build import assert_features_current, feature_columns
 from src.features.feature_sets import CORE_GROUPS, assert_no_forbidden, select_features
 
 CLASSES = [0, 1, 2]  # 0 = away win, 1 = draw, 2 = home win
@@ -21,6 +21,7 @@ EXTRA_COLUMNS = ["home_goals", "away_goals", "gameweek",
 
 def load_model_table() -> pd.DataFrame:
     """Completed-match features plus targets, goals, gameweek and odds."""
+    assert_features_current()
     processed = project_path("processed")
     features = pd.read_parquet(processed / "features_matches.parquet")
     matches = pd.read_parquet(processed / "matches.parquet")

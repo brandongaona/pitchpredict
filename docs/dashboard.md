@@ -6,6 +6,8 @@ streamlit run src/dashboard/app.py
 
 The dashboard opens at http://localhost:8501. It reads files the pipeline has already produced and never fits a model. Predictions go through the same hash-checked engine as `python -m src.predict.predict`. To show the latest results, refresh the data first with `python -m src.data.pipeline` and `python -m src.features.build`.
 
+If the features are out of date, the app shows an error instead of old numbers.
+
 | Tab | Shows |
 |---|---|
 | Next matches | Each club's next fixture: win/draw/win bars, expected goals, a scoreline-probability grid and the most likely scores |

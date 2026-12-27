@@ -169,6 +169,18 @@ def train_core(table: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     return pd.DataFrame(results), pd.concat(cv_tables, ignore_index=True), best_params
 
 
+def gameweek_fold(season: pd.DataFrame, first: int, last: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Validate on gameweeks first..last, fit on matches played before them.
+
+    Gameweek numbers alone are not chronological: a postponed GW15 match can be
+    played in GW24, so the kickoff time must also precede the validation block.
+    """
+    val_rows = season[season["gameweek"].between(first, last)]
+    fit_rows = season[(season["gameweek"] < first)
+                      & (season["cutoff_utc"] < val_rows["cutoff_utc"].min())]
+    return fit_rows, val_rows
+
+
 def train_enhanced(table: pd.DataFrame, best_params: dict) -> pd.DataFrame:
     """Stacked enhanced model on 2024-25; alpha by gameweek-block CV.
 
@@ -188,8 +200,7 @@ def train_enhanced(table: pd.DataFrame, best_params: dict) -> pd.DataFrame:
     rows = []
     for alpha in cfg["alpha_grid"]:
         for first, last in cfg["cv_gameweek_blocks"]:
-            fit_rows = season[season["gameweek"] < first]
-            val_rows = season[season["gameweek"].between(first, last)]
+            fit_rows, val_rows = gameweek_fold(season, first, last)
             model = StackedEnhancedModel(base, features, alpha).fit(fit_rows[core_features], fit_rows)
             y = val_rows["target"].to_numpy()
             enhanced = evaluate(y, model.predict_proba(val_rows[core_features], val_rows))

@@ -5,7 +5,8 @@ faithful copy of the source. Every download is recorded in a JSON manifest
 (URL, UTC timestamp, SHA-256, size) for provenance.
 
 Caching rule:
-* Completed seasons are downloaded once and then reused.
+* Completed seasons are downloaded once and then reused, but a copy fetched
+  while the season was still being played is refreshed once it has ended.
 * The current season (the last configured one) is refreshed when the cached
   copy is older than ``download.current_season_max_age_hours``.
 * ``force=True`` re-downloads everything.
@@ -68,17 +69,21 @@ def _manifest_key(path: Path) -> str:
     return path.relative_to(PROJECT_ROOT).as_posix()
 
 
-def _is_fresh(path: Path, manifest: dict[str, dict], max_age: timedelta | None) -> bool:
-    """A cached file is fresh if it exists and (when max_age is set) is recent."""
+def _is_fresh(path: Path, manifest: dict[str, dict], max_age: timedelta | None,
+              complete_after: datetime | None = None) -> bool:
+    """A cached file is fresh if it exists and is recent enough: younger than
+    ``max_age``, and downloaded after ``complete_after``, when those are set."""
     if not path.exists():
         return False
-    if max_age is None:
+    if max_age is None and complete_after is None:
         return True
     entry = manifest.get(_manifest_key(path))
     if entry is None:
         return False
     downloaded_at = datetime.fromisoformat(entry["downloaded_at"])
-    return datetime.now(timezone.utc) - downloaded_at < max_age
+    if complete_after is not None and downloaded_at < complete_after:
+        return False
+    return max_age is None or datetime.now(timezone.utc) - downloaded_at < max_age
 
 
 def fetch_to_file(
@@ -87,10 +92,11 @@ def fetch_to_file(
     manifest: dict[str, dict],
     *,
     max_age: timedelta | None = None,
+    complete_after: datetime | None = None,
     force: bool = False,
 ) -> DownloadResult:
     """Download ``url`` to ``path`` unless a fresh cached copy exists."""
-    if not force and _is_fresh(path, manifest, max_age):
+    if not force and _is_fresh(path, manifest, max_age, complete_after):
         return DownloadResult(path, url, "cached")
 
     timeout = load_config()["download"]["timeout_seconds"]
@@ -124,6 +130,14 @@ def _max_age_for(start_year: int) -> timedelta | None:
     return None
 
 
+def _complete_after(start_year: int) -> datetime | None:
+    """When a past season's file is final. 1 August also covers the COVID
+    season, which ended on 26 July 2020."""
+    if start_year == season_start_years()[-1]:
+        return None
+    return datetime(start_year + 1, 8, 1, tzinfo=timezone.utc)
+
+
 # --------------------------------------------------------------------------- #
 # Sources
 # --------------------------------------------------------------------------- #
@@ -149,6 +163,7 @@ def download_football_data(force: bool = False) -> list[DownloadResult]:
             football_data_path(year),
             manifest,
             max_age=_max_age_for(year),
+            complete_after=_complete_after(year),
             force=force,
         )
         results.append(result)
@@ -190,6 +205,7 @@ def download_fpl(force: bool = False) -> list[DownloadResult]:
                 fpl_raw_path(season, rel),
                 manifest,
                 max_age=max_age,
+                complete_after=_complete_after(int(season[:4])),
                 force=force,
             )
             for rel in relatives

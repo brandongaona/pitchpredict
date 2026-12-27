@@ -116,11 +116,16 @@ def forward_status(matches: pd.DataFrame) -> dict:
 
 
 def prediction_track_record(matches: pd.DataFrame) -> pd.DataFrame:
-    """The prediction log joined to results once the matches are played."""
+    """The prediction log joined to results once the matches are played.
+
+    Re-running the predictor logs a match again, so only the last prediction
+    per match and model counts; otherwise re-runs would be scored twice.
+    """
     log_path = REPORTS / "predictions" / "prediction_log.csv"
     if not log_path.exists():
         return pd.DataFrame()
-    log = pd.read_csv(log_path)
+    log = (pd.read_csv(log_path).sort_values("predicted_at_utc", kind="stable")
+           .drop_duplicates(["match_id", "model"], keep="last").reset_index(drop=True))
     results = matches[["match_id", "target"]].rename(columns={"target": "outcome"})
     out = log.merge(results, on="match_id", how="left")
     played = out["outcome"].notna()

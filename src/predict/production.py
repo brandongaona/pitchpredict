@@ -11,7 +11,10 @@ frozen: models/production/*.joblib plus reports/forward/forward_protocol.json,
 which records file hashes and a prediction fingerprint. The protocol is
 written once; the 2026-27 matches are never used to build or choose anything.
 
-Run:  python -m src.predict.production
+Trained models are not in git. On a new machine, ``--restore`` refits them from
+the registration and keeps them only if the prediction fingerprints match.
+
+Run:  python -m src.predict.production --restore
 """
 
 from __future__ import annotations
@@ -28,7 +31,7 @@ import pandas as pd
 
 from src.config import PROJECT_ROOT, load_config, project_path, setup_logging
 from src.models.calibration import per_match_log_loss
-from src.models.data import load_model_table, seasons_between
+from src.models.data import core_feature_list, load_model_table, seasons_between
 from src.models.estimators import build_model
 
 logger = logging.getLogger(__name__)
@@ -194,13 +197,59 @@ def freeze(force: bool = False, reason: str = "") -> dict:
     return protocol
 
 
+def restored_hashes() -> dict[str, str]:
+    """File hashes of models rebuilt by ``restore`` (empty if none were)."""
+    path = PRODUCTION_DIR / "restored.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def restore() -> list[str]:
+    """Rebuild missing production models from the existing registration.
+
+    Never changes the registration or an existing model file. Pickle bytes
+    differ between machines, so a refit is judged by its predictions: they
+    must reproduce the registered fingerprint, otherwise nothing is saved.
+    """
+    protocol = json.loads(PROTOCOL_PATH.read_text(encoding="utf-8"))
+    missing = {name: entry for name, entry in protocol["models"].items()
+               if not (PRODUCTION_DIR / f"{name}.joblib").exists()}
+    if not missing:
+        return []
+    table = load_model_table()
+    features = core_feature_list(table)
+    train = seasons_between(table, *protocol["training_seasons"])
+    artifacts = {}
+    for name, entry in missing.items():
+        model = build_model("poisson", entry["params"]).fit(train[features], train)
+        reference = table[table["season_start_year"] == entry["fingerprint_season"]]
+        if fingerprint(model, reference, features) != entry["fingerprint"]:
+            raise RuntimeError(f"{name}: the refit does not reproduce the registered predictions "
+                               "(different source data or library versions); nothing was saved")
+        artifacts[name] = {"model": model, "name": name, "params": entry["params"],
+                           "features": features}
+    PRODUCTION_DIR.mkdir(parents=True, exist_ok=True)
+    hashes = restored_hashes()
+    for name, artifact in artifacts.items():
+        path = PRODUCTION_DIR / f"{name}.joblib"
+        joblib.dump(artifact, path)
+        hashes[name] = sha256(path)
+    (PRODUCTION_DIR / "restored.json").write_text(json.dumps(hashes, indent=2), encoding="utf-8")
+    return list(artifacts)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Freeze production models (once).")
+    parser.add_argument("--restore", action="store_true",
+                        help="rebuild missing model files from the registration")
     parser.add_argument("--force", action="store_true",
                         help="re-register (only before any forward-test scoring)")
     parser.add_argument("--reason", default="", help="why it is re-registered (recorded)")
     args = parser.parse_args()
     setup_logging()
+    if args.restore:
+        names = restore()
+        print(f"Restored and verified: {names}" if names else "All production models present")
+        return
     if args.force and not args.reason:
         raise SystemExit("--force needs --reason")
     protocol = freeze(force=args.force, reason=args.reason)

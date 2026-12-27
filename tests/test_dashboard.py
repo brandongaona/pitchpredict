@@ -1,7 +1,9 @@
 import numpy as np
 import pandas as pd
 import pytest
+from streamlit.testing.v1 import AppTest
 
+from src.config import PROJECT_ROOT
 from src.dashboard import data
 from src.models.estimators import build_model
 
@@ -44,7 +46,8 @@ def test_elo_history_has_one_row_per_team_per_match():
 
 def test_track_record_scores_only_played_matches(tmp_path, monkeypatch):
     (tmp_path / "predictions").mkdir()
-    pd.DataFrame({"match_id": ["m1", "m2"], "p_away": [0.2, 0.3], "p_draw": [0.3, 0.3],
+    pd.DataFrame({"match_id": ["m1", "m2"], "model": "poisson_v1",
+                  "predicted_at_utc": "2026-12-18T01:00:37+00:00", "p_away": [0.2, 0.3], "p_draw": [0.3, 0.3],
                   "p_home": [0.5, 0.4]}).to_csv(tmp_path / "predictions" / "prediction_log.csv",
                                                 index=False)
     monkeypatch.setattr(data, "REPORTS", tmp_path)
@@ -53,3 +56,14 @@ def test_track_record_scores_only_played_matches(tmp_path, monkeypatch):
     assert out.loc[0, "log_loss"] == pytest.approx(-np.log(0.5))
     assert out.loc[0, "result"] == "Home win"
     assert np.isnan(out.loc[1, "log_loss"])
+
+
+@pytest.mark.skipif(
+    not (data.PROCESSED / "feature_schema.json").exists()
+    or not (PROJECT_ROOT / "models" / "production" / "poisson_v1.joblib").exists(),
+    reason="needs built features and production models")
+def test_app_runs_end_to_end_without_exceptions():
+    app = AppTest.from_file(str(PROJECT_ROOT / "src" / "dashboard" / "app.py"),
+                            default_timeout=60).run()
+    assert not app.exception
+    assert app.title[0].value == "PitchPredict"

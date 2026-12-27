@@ -23,6 +23,7 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 
 from src.config import load_config, project_path, setup_logging
+from src.features.build import assert_features_current
 from src.models.data import data_timestamp
 from src.predict.engine import load_production_model, predict_matches
 
@@ -66,6 +67,7 @@ def main() -> None:
     if args.days > cfg["max_days_ahead"]:
         raise SystemExit(f"--days is capped at {cfg['max_days_ahead']} (see module docstring)")
 
+    assert_features_current()
     now = pd.Timestamp(datetime.now(timezone.utc))
     fixtures = pd.read_parquet(project_path("processed") / "features_fixtures.parquet")
     window = next_match_per_team(fixtures, now, args.days)

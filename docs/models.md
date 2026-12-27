@@ -71,7 +71,7 @@ How to read this:
 - **The four real models are within 0.005 of each other.** The standard error of a 760-match mean log loss is about 0.011, so their order is not reliable yet. Phase 4 will use paired comparisons on identical matches.
 - **All of them trail the bookmakers by 0.013-0.018**, which is expected for a model that doesn't use team news or market information.
 - **No model ever predicts a draw as the most likely outcome**, so draw recall is about 0. That's normal: draws are rarely the single most likely result. Log loss still rewards good draw *probabilities*.
-- **Enhanced:** the best α is 100, with log loss 0.0017 better than the base model over 190 matches. Most of that gain comes from the intercepts (2024-25 had unusually weak home advantage), not from xG. The xG adjustment adds at most about 0.001, well within noise. **There's no evidence yet that xG helps.**
+- **Enhanced:** the best α is 100, with log loss 0.0025 better than the base model over 190 matches. Most of that gain comes from the intercepts (2024-25 had unusually weak home advantage), not from xG. The xG adjustment adds less than 0.001, well within noise. **There's no evidence yet that xG helps.**
 
 # Phase 4: evaluation
 
@@ -156,9 +156,9 @@ Paired bootstrap against the ensemble (negative = model better):
 
 ### What the test shows
 - **The test seasons are harder for everyone.** Compared with 2018-2024 out-of-sample, every model gets worse by about 0.045, and so does the market (+0.046). Home wins fell to 40.8% and 42.6%, and 2025-26 has 27.4% draws, the most in the dataset's recent seasons. The models' *gap to the market* hardly changed (0.015 → 0.019).
-- **Poisson beat the pre-registered ensemble**, with a confidence interval excluding zero. It also had the best point estimate before the test, so this is consistent, but it remains a test-set finding. The headline stays the ensemble; switching now would be choosing on the test set.
+- **Poisson beat the pre-registered ensemble**, with a confidence interval excluding zero. It was also the best single model before the test (0.9632, against 0.9623 for the ensemble), but this remains a test-set finding. The headline stays the ensemble; switching now would be choosing on the test set.
 - **XGBoost degraded most** (+0.059), consistent with tree models fitting the past regime more tightly.
-- **Calibration got worse.** The models are mildly overconfident on the test seasons (45% confidence → 39% accuracy; 65% → 59%), and they under-predict draws (mean draw probability 23.2% against 25.9% actual). Draw-class ECE is 0.060, compared with 0.03-0.05 before.
+- **Calibration got worse.** The models are mildly overconfident on the test seasons (45% confidence → 39% accuracy; 65% → 59%), and they under-predict draws (mean draw probability 23.2% against 25.9% actual). Draw-class ECE is 0.060. A perfectly calibrated model would average 0.039 on this many matches, and only 2% of simulations reach 0.060 (`python -m src.models.calibration`, [audit](audit.md)). Raw ECE values from samples of different sizes should not be compared directly.
 - **Dropping the form features** (exploratory) points in the same direction as the ablation, but the difference is not significant.
 - **Enhanced (xG) vs core on 2025-26 (380 matches):** enhanced 1.0389 vs ensemble 1.0357 (+0.0031, CI [−0.011, 0.018]) and vs its own base logreg +0.0013 (CI [−0.013, 0.016]). **No evidence that the xG adjustment helps.**
 
@@ -167,7 +167,7 @@ Paired bootstrap against the ensemble (negative = model better):
 ## Production model
 
 **`poisson_v1`** is the Phase 3 Poisson model: the same 114 features and α = 1.0, refit on every completed season from 2011-12 to 2025-26 (5,700 matches).
-- The 2024-26 test seasons are now ordinary training data. They are never used for tuning.
+- The 2024-26 test seasons are now ordinary training and tuning data, by owner decision, because their one-time evaluation has run.
 - Why Poisson: it had the best single-model score before the test, it was significantly better than the ensemble on the test, and it predicts **scorelines**, not just outcomes.
 - The test results informed this choice, so the reported Phase 4 headline stays the pre-registered ensemble (1.011). The forward test below gives the choice a clean check.
 
@@ -205,7 +205,9 @@ This was registered before any 2026-27 match was scored:
 ## Commands
 
 ```
-python -m src.data.pipeline && python -m src.features.build   # refresh data
+python -m src.data.pipeline                  # refresh data, then
+python -m src.features.build                 # rebuild features (never at the same time)
+python -m src.predict.production --restore   # new machine: rebuild the frozen models
 python -m src.predict.predict                # predict each team's next fixture
 python -m src.predict.forward_eval --dry-run # integrity checks only
 python -m src.predict.forward_eval           # interim/final forward-test report

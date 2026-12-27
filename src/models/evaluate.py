@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime, timezone
+from pathlib import Path
 
 import matplotlib
 
@@ -305,6 +306,15 @@ def build_protocol(overall: pd.DataFrame, calib: pd.DataFrame, locked: dict) -> 
     }
 
 
+def write_protocol(protocol: dict, path: Path, results_path: Path) -> dict:
+    """Write the protocol, unless the test has run: then it is a historical record."""
+    if results_path.exists():
+        logger.info("Test already evaluated: keeping the executed %s", path.name)
+        return json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps(protocol, indent=2), encoding="utf-8")
+    return protocol
+
+
 def write_report(out, overall, seasons, comparisons, calib, conf, draws, abl, protocol) -> None:
     def table(df: pd.DataFrame, cols: list[str]) -> list[str]:
         lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
@@ -375,7 +385,7 @@ def main() -> None:
     plot_reliability(preds, [reference, "market", "logreg_elo_only"], figs / "reliability.png")
     plot_by_season(seasons, figs / "log_loss_by_season.png")
     plot_ablation(abl, figs / "ablation.png")
-    (out / "test_protocol.json").write_text(json.dumps(protocol, indent=2), encoding="utf-8")
+    protocol = write_protocol(protocol, out / "test_protocol.json", out / "test_results.json")
     write_report(out, overall, seasons, comparisons, calib, conf, draws, abl, protocol)
 
     pd.set_option("display.width", 220)

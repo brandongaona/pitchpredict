@@ -12,7 +12,8 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 
 - Python: `.venv/Scripts/python.exe` (Windows venv, Python 3.13)
 - Pipeline: `python -m src.data.pipeline [--skip-download|--force-download]`
-- Features: `python -m src.features.build`
+- Features: `python -m src.features.build` (after the pipeline finishes, never at the same time)
+- Restore frozen models on a new machine: `python -m src.predict.production --restore`
 - Models: `python -m src.models.train`
 - Predict: `python -m src.predict.predict`; forward test: `python -m src.predict.forward_eval`
 - Dashboard: `streamlit run src/dashboard/app.py`
@@ -23,6 +24,7 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 
 - **No leakage:** a match's features may only use data from strictly before its kickoff. When `kickoff_time_known` is false, treat all matches on the same date as simultaneous. Never use a match's own stats, result or final standings as its features. The `fpl_*_elo` columns are not safe features.
 - **Never shuffle** match data. Splits are chronological. The Phase 4 test set (2024-25, 2025-26) was never used for tuning, calibration or feature selection before its one-time evaluation (run 2026-12-18). Since then, by owner decision, it is ordinary training and tuning data, and 2026-27 is the untouched holdout (see Forward test).
+- **Stale features stop everything:** code that reads feature tables must go through `load_model_table` or call `assert_features_current`.
 - **Missing stays NA.** Never fill missing statistics with zero.
 - **Team names** go through `src/data/teams.py`. Unknown names must raise an error, never pass through silently.
 - **Source precedence:** Football-Data > FPL Core Insights. Kaggle is used only for cross-checking. Log conflicts; don't silently overwrite.
@@ -48,4 +50,4 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - `src/predict/`: `production.py` freezes models and registers the forward test, `engine.py` is the single prediction path (hash-checked), `predict.py` predicts each team's next fixture only, `forward_eval.py` scores 2026-27
 - `src/dashboard/`: `data.py` holds all logic (tested), `app.py` only layout. The dashboard never fits models or scores the forward test
 - `src/models/estimators.py`: always get probabilities via `proba_in_class_order`
-- `docs/data_dictionary.md`, `docs/data_sources.md`, `docs/features.md`, `docs/models.md`, `docs/dashboard.md`: keep these updated whenever the schema changes
+- `docs/data_dictionary.md`, `docs/data_sources.md`, `docs/features.md`, `docs/models.md`, `docs/dashboard.md`, `docs/audit.md`: keep these updated whenever the schema changes

@@ -12,6 +12,7 @@ Outputs:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from datetime import datetime, timezone
@@ -133,6 +134,33 @@ def feature_columns(df: pd.DataFrame) -> list[str]:
     return [c for c in df.columns if c not in excluded]
 
 
+class StaleFeaturesError(RuntimeError):
+    """The feature tables were not built from the current match tables."""
+
+
+def source_fingerprint(matches: pd.DataFrame, fixtures: pd.DataFrame) -> str:
+    """Content hash of the match tables that a feature build was made from."""
+    digest = hashlib.sha256()
+    for table in (matches, fixtures):
+        digest.update(pd.util.hash_pandas_object(table, index=False).to_numpy().tobytes())
+    return digest.hexdigest()
+
+
+def assert_features_current() -> None:
+    """Raise if the pipeline has changed the match tables since the last build.
+
+    Without this check, running the pipeline without rebuilding features (or
+    running both at once) silently predicts and evaluates on old results.
+    """
+    processed = project_path("processed")
+    schema = json.loads((processed / "feature_schema.json").read_text(encoding="utf-8"))
+    current = source_fingerprint(pd.read_parquet(processed / "matches.parquet"),
+                                 pd.read_parquet(processed / "fixtures_upcoming.parquet"))
+    if schema.get("source_fingerprint") != current:
+        raise StaleFeaturesError("Features are out of date with the match data: "
+                                 "run `python -m src.features.build`")
+
+
 def main() -> None:
     setup_logging()
     processed = project_path("processed")
@@ -149,6 +177,7 @@ def main() -> None:
     groups = feature_groups(cols)
     schema = {
         "built_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "source_fingerprint": source_fingerprint(matches, fixtures),
         "data_last_match_date": str(matches["match_date"].max().date()),
         "n_completed": int(len(done)),
         "n_fixtures": int(len(upcoming)),

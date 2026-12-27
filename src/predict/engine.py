@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from src.config import PROJECT_ROOT
-from src.predict.production import PROTOCOL_PATH, sha256
+from src.predict.production import PROTOCOL_PATH, restored_hashes, sha256
 
 PCOLS = ["p_away", "p_draw", "p_home"]
 
@@ -28,7 +28,11 @@ class ModelIntegrityError(RuntimeError):
 
 
 def load_production_model(name: str) -> dict[str, Any]:
-    """Load ``models/production/<name>.joblib`` and verify its sha256."""
+    """Load ``models/production/<name>.joblib`` and verify its sha256.
+
+    The file must be the registered one, or a refit that ``production
+    --restore`` has proved gives the registered predictions.
+    """
     if not PROTOCOL_PATH.exists():
         raise FileNotFoundError("No forward-test registration: run python -m src.predict.production")
     protocol = json.loads(PROTOCOL_PATH.read_text(encoding="utf-8"))
@@ -36,7 +40,10 @@ def load_production_model(name: str) -> dict[str, Any]:
         raise KeyError(f"{name!r} is not a registered model: {sorted(protocol['models'])}")
     entry = protocol["models"][name]
     path = PROJECT_ROOT / entry["file"]
-    if sha256(path) != entry["sha256"]:
+    if not path.exists():
+        raise FileNotFoundError(f"{path.name} is missing: trained models are not in git. "
+                                "Run python -m src.predict.production --restore")
+    if sha256(path) not in {entry["sha256"], restored_hashes().get(name)}:
         raise ModelIntegrityError(f"{path} differs from the registered model")
     return joblib.load(path)
 

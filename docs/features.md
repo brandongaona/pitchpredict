@@ -8,6 +8,8 @@
 
 Every feature is computed by **`src.features.build.build_features`**. Training rows and live predictions use this same function, and a test checks that a match gets identical features whether it is treated as a completed match or an upcoming fixture.
 
+`feature_schema.json` also stores a hash of the match tables. Every consumer checks it and stops if the pipeline has run since the last feature build.
+
 ## 1. Point-in-time rule (no leakage)
 
 Each match has two timestamps (`src/features/timing.py`):
@@ -102,4 +104,4 @@ Windows run across season boundaries. A promoted club's "last 10 matches" can th
   - NaN handling
   - standings, head-to-head perspective and feature-group coverage
 
-Each test was checked by deliberately injecting a leak (a match duration of 0, and same-day availability); the leakage tests failed both times, as they should.
+The leakage tests were checked by deliberately injecting leaks (a match duration of 0, and same-day availability); the leakage tests failed both times, as they should.

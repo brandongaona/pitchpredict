@@ -16,6 +16,7 @@ import streamlit as st  # noqa: E402
 from plotly.subplots import make_subplots  # noqa: E402
 
 from src.dashboard import data  # noqa: E402
+from src.features.build import StaleFeaturesError, assert_features_current  # noqa: E402
 
 # Colours: validated categorical slots 1-3 (identity), one sequential blue
 # ramp (magnitude), recessive greys for chrome. Text never uses series colours.
@@ -49,6 +50,7 @@ def show(fig: go.Figure) -> None:
 # ------------------------------------------------------------------ data -- #
 @st.cache_data(ttl=600)
 def load():
+    assert_features_current()
     return data.load_fixture_features(), data.load_match_features()
 
 
@@ -58,7 +60,11 @@ def predictions():
     return data.upcoming_predictions(fixtures)
 
 
-fixtures, matches = load()
+try:
+    fixtures, matches = load()
+except StaleFeaturesError as exc:
+    st.error(str(exc))
+    st.stop()
 fresh = data.freshness(matches)
 
 st.title("PitchPredict")
@@ -333,16 +339,16 @@ with tab_about:
 Core Insights advanced stats from 2024-25. Team names are standardised and conflicts logged.
 
 **No leakage.** A match's features use only results available before its kickoff, and the
-code feeds results to the features in time order through a single path. Tests inject leaks
-on purpose to prove they're caught.
+code feeds results to the features in time order through a single path. Tests change future
+and same-day results and check that no earlier feature moves.
 
 **Features.** Elo ratings (with home advantage and goal-difference scaling), recent form,
 goals and shots for and against, venue form, head-to-head, standings, rest days and
 season context. Missing data stays missing; it's never filled with zero.
 
 **Model.** Two Poisson regressions predict each side's goals; the probability of every
-scoreline follows, and summing them gives win/draw/win. Chosen after comparing it with
-logistic regression, XGBoost and an ensemble using chronological cross-validation.
+scoreline follows, and summing them gives win/draw/win. It was the best single model before
+the test, and the test results also informed the choice, so 2026-27 is its clean check.
 
 **Honest evaluation.** Bookmaker odds are a benchmark, never a feature. The 2024-26 test
 was pre-registered and run once. 2026-27 is a live forward test with a fixed decision rule.

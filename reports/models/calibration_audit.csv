@@ -1,0 +1,19 @@
+period,model,outcome,mean_predicted,observed_rate,ece,ece_if_calibrated,p_value
+2018-2024 out-of-sample,ensemble,away_win,0.3132,0.3325,0.022,0.0223,0.508
+2018-2024 out-of-sample,ensemble,draw,0.2347,0.2206,0.0182,0.0221,0.766
+2018-2024 out-of-sample,ensemble,home_win,0.4521,0.4469,0.023,0.0245,0.582
+2018-2024 out-of-sample,poisson,away_win,0.3175,0.3325,0.0245,0.0226,0.3445
+2018-2024 out-of-sample,poisson,draw,0.2323,0.2206,0.0207,0.0222,0.5885
+2018-2024 out-of-sample,poisson,home_win,0.4501,0.4469,0.0163,0.0246,0.9395
+2018-2024 out-of-sample,market,away_win,0.3242,0.3325,0.0176,0.0223,0.812
+2018-2024 out-of-sample,market,draw,0.2389,0.2206,0.0274,0.0221,0.177
+2018-2024 out-of-sample,market,home_win,0.4369,0.4469,0.0281,0.024,0.2345
+2024-2026 test,ensemble,away_win,0.3148,0.3237,0.0285,0.0393,0.8765
+2024-2026 test,ensemble,draw,0.2325,0.2592,0.0596,0.0386,0.0185
+2024-2026 test,ensemble,home_win,0.4527,0.4171,0.0551,0.0425,0.1125
+2024-2026 test,poisson,away_win,0.3213,0.3237,0.0286,0.0396,0.8805
+2024-2026 test,poisson,draw,0.2318,0.2592,0.0462,0.0385,0.1965
+2024-2026 test,poisson,home_win,0.4469,0.4171,0.0585,0.0426,0.0655
+2024-2026 test,market,away_win,0.3199,0.3237,0.0342,0.0392,0.689
+2024-2026 test,market,draw,0.2378,0.2592,0.0357,0.0387,0.601
+2024-2026 test,market,home_win,0.4423,0.4171,0.0365,0.0419,0.6935

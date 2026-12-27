@@ -44,7 +44,7 @@ Download timestamps, URLs and SHA-256 hashes for every raw file are in `data/raw
 - **URL:** https://www.kaggle.com/datasets/marcohuiii/english-premier-league-epl-match-data-2000-2025
 - **Download:** the public API endpoint `https://www.kaggle.com/api/v1/datasets/download/marcohuiii/english-premier-league-epl-match-data-2000-2025` currently works without logging in. If it stops working, download the zip from the dataset page while signed in to Kaggle and save it as `data/raw/kaggle/epl_match_data_2000_2025.zip`. The pipeline skips the cross-check if the file is absent.
 - **Contents:** `epl_final.csv`, 9,380 matches from 2000-01 to 2025-05-05 with 22 columns. It is a renamed subset of Football-Data columns, so it adds no new information.
-- **Used for:** independently cross-checking Football-Data scores and dates. Result: 5,670 overlapping matches, 0 disagreements.
+- **Used for:** cross-checking Football-Data scores and dates. Because it derives from Football-Data, this catches parsing and merging mistakes on our side, not errors in the original source. Result: 5,670 overlapping matches, 0 disagreements.
 - **License:** "Other (specified in description)" on Kaggle. Raw files are git-ignored.
 
 ## 4. DataHub: football/english-premier-league (not used)

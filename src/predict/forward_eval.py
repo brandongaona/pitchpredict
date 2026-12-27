@@ -52,6 +52,9 @@ def evaluate_forward(protocol: dict, table: pd.DataFrame) -> tuple[pd.DataFrame,
               for name in protocol["models"]]
     market = matches[["match_id", "season", "season_start_year", "target"]].reset_index(drop=True)
     market[PCOLS] = market_probabilities(matches)
+    # Results that only FPL has published so far carry no odds: the market is
+    # scored, and paired with v1, on the matches where it exists.
+    market = market.dropna(subset=PCOLS)
     preds = pd.concat(frames + [market.assign(model="market")], ignore_index=True)
 
     def losses(model: str) -> pd.Series:
@@ -60,8 +63,11 @@ def evaluate_forward(protocol: dict, table: pd.DataFrame) -> tuple[pd.DataFrame,
                          index=p.index)
 
     base = losses(PRIMARY)
-    paired = {m: paired_bootstrap(losses(m).loc[base.index].to_numpy(), base.to_numpy())
-              for m in preds["model"].unique() if m != PRIMARY}
+    paired = {}
+    for m in preds["model"].unique():
+        if m != PRIMARY:
+            other = losses(m)
+            paired[m] = paired_bootstrap(other.to_numpy(), base.loc[other.index].to_numpy())
     return preds, paired
 
 
