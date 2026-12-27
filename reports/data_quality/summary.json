@@ -1,6 +1,6 @@
 {
-  "completed_matches": 6230,
-  "unique_match_ids": 6230,
+  "completed_matches": 6247,
+  "unique_match_ids": 6247,
   "seasons": [
     "2010-2011",
     "2011-2012",
@@ -21,31 +21,32 @@
     "2026-2027"
   ],
   "first_match_date": "2010-08-14",
-  "last_match_date": "2026-12-14",
+  "last_match_date": "2026-12-26",
   "teams": 42,
   "duplicate_rows": 0,
   "results_by_source": {
-    "football_data": 6230
+    "football_data": 6240,
+    "fpl_core_insights": 7
   },
-  "matches_with_fpl_stats": 904,
-  "upcoming_fixtures": 230,
-  "next_fixture_utc": "2026-12-19 12:30:00+00:00",
+  "matches_with_fpl_stats": 921,
+  "upcoming_fixtures": 213,
+  "next_fixture_utc": "2026-12-27 14:00:00+00:00",
   "source_conflicts": {
     "score_mismatch": 6,
     "kickoff_time_mismatch": 4
   },
   "outcome_distribution": {
     "away_win": {
-      "count": 1929,
+      "count": 1934,
       "share": 0.3096
     },
     "draw": {
-      "count": 1518,
-      "share": 0.2437
+      "count": 1522,
+      "share": 0.2436
     },
     "home_win": {
-      "count": 2783,
-      "share": 0.4467
+      "count": 2791,
+      "share": 0.4468
     }
   },
   "kaggle_cross_check": {
