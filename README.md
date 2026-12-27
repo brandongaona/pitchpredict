@@ -159,9 +159,9 @@ The image contains code and published results only. Raw data and models stay in 
 
 - **Tests** run on every push and pull request, on Windows and Linux, without downloading any data.
 - **Scheduled forecasts** are a GitHub workflow that is switched off until the repository owner enables it.
-- **The dashboard** isn't publicly hosted yet.
+- **The dashboard** isn't publicly hosted yet. The Docker setup includes an HTTPS proxy and a daily refresh with backups for a small server.
 
-Setup steps and the open hosting decisions: [deployment guide](docs/deployment.md).
+Setup steps: [deployment guide](docs/deployment.md).
 
 ## Limitations
 
@@ -183,7 +183,7 @@ This is a forecasting project, not betting advice.
 - Simplify the features: dropping the 55 form features looked slightly better, but not significantly, on the test.
 - Revisit xG once several seasons exist.
 - Test a clearly separate model that uses betting odds.
-- Host the dashboard publicly, once hosting is chosen.
+- Host the dashboard publicly on a small server.
 
 ## Data sources and further reading
 

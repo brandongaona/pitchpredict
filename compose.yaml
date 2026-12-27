@@ -1,6 +1,9 @@
 # docker compose run --rm setup      once: download data, build features, restore models
 # docker compose up -d dashboard     http://localhost:8501
 # docker compose run --rm refresh    new results and forecasts (schedule this daily)
+#
+# On a public server, also set SITE_ADDRESS in .env and start the HTTPS proxy:
+# docker compose --profile public up -d     (docs/deployment.md)
 x-app: &app
   build: .
   image: pitchpredict
@@ -27,10 +30,23 @@ services:
 
   dashboard:
     <<: *app
-    ports: ["127.0.0.1:8501:8501"]   # local only; put a TLS proxy in front to publish it
+    ports: ["127.0.0.1:8501:8501"]   # never exposed directly: the proxy is the public door
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2-alpine
+    profiles: [public]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on: [dashboard]
     restart: unless-stopped
 
 volumes:
+  certificates:
   data:
   models:
   predictions:

@@ -8,7 +8,7 @@
 | Frozen model check (`frozen-models.yml`) | Started by hand in the Actions tab | Nothing |
 | Scheduled forecasts (`predict.yml`) | **Off** | Two secrets and one variable (below) |
 | Docker image | Built and run locally | Nothing |
-| Public dashboard | **Not deployed** | A hosting decision (below) |
+| Public dashboard | **Not deployed yet**. A small server was chosen on 27 December 2026 | Follow the server steps below |
 
 ## Forecast records
 
@@ -76,30 +76,79 @@ Expand-Archive records.zip reports\predictions -Force
 
 GitHub may start scheduled jobs late, and it pauses them in public repositories after 60 days without activity.
 
-## Hosting the dashboard: decisions for the owner
+## Putting the dashboard on a small server
 
-| Option | Cost | Fits the rules? |
-|---|---|---|
-| **A. Small server running this Docker setup (recommended)** | A few dollars a month | Yes. Data and models stay on a private volume, and a daily job runs `refresh` |
-| B. Streamlit Community Cloud | Free | Not as is. Storage is wiped on restart, so it would have to download data and refit models at startup |
-| C. Local only | Free | Yes, but nobody else can see it |
+A small server was chosen because data and models stay on private storage and forecasts survive restarts. Streamlit Community Cloud is free, but its storage is wiped on restart, so it would have to refit the models each time.
 
-For option A, on the server:
+**What to rent:** Ubuntu 24.04, 1 CPU and **2 GB of memory**, with about 10 GB of free disk. Setup was tested with a limit of 1 GB and one CPU and peaked at 464 MB. The extra memory leaves room for the system, the dashboard and image builds.
+
+**Before you start:** push the repository, and add your SSH key when creating the server. In the provider's firewall, allow only ports 22, 80 and 443.
+
+### 1. Install Docker and get the code
+
+```bash
+curl -fsSL https://get.docker.com | sh
+git clone https://github.com/brandongaona/pitchpredict.git
+cd pitchpredict
+```
+
+### 2. Choose the address
+
+With your own domain, point its DNS "A" record at the server first. Without one, use the server's IP address with dashes, followed by `.sslip.io`:
+
+```bash
+echo "SITE_ADDRESS=203-0-113-10.sslip.io" > .env
+```
+
+### 3. Build the data and models, then start
 
 ```bash
 docker compose run --rm setup
-docker compose up -d dashboard
-# crontab: daily refresh
-17 9 * * * cd /path/to/pitchpredict && docker compose run --rm refresh
+docker compose --profile public up -d
 ```
 
-The dashboard listens on `127.0.0.1` only. Put a reverse proxy with HTTPS in front of it before making it public.
+`setup` must end with `Restored and verified` and four model names. Then open `https://` followed by your address. The certificate is created automatically and can take a minute.
 
-**Run one scheduler, not two.** With option A, let the server refresh and leave the GitHub workflow off. Otherwise there are two separate sets of records. Back up the `predictions` volume, which can't be recreated.
+### 4. Schedule the daily refresh
 
-Needs the owner's approval:
+Run it once by hand:
 
-1. Which hosting option to use, and paying for it.
-2. Turning on scheduled forecasts and storing the two model files as GitHub secrets.
-3. **Data licensing.** FPL Core Insights has no license file, so its raw files must not be published. The dashboard shows only derived numbers. Football-Data asks to be credited. Check both sources' terms before a public launch.
-4. Whether the public dashboard may show interim forward-test scores. The Docker image leaves out the v1-against-v2 comparison, but the Prediction log tab still shows v1's running average.
+```bash
+bash scripts/server_refresh.sh
+```
+
+Then run `crontab -e` and add this line (09:17 in the server's time zone, normally UTC):
+
+```
+17 9 * * * bash $HOME/pitchpredict/scripts/server_refresh.sh >> $HOME/pitchpredict/refresh.log 2>&1
+```
+
+Nobody is emailed if it fails. The dashboard shows a warning, and `refresh.log` has the reason.
+
+### Looking after it
+
+- **Backups:** each run saves the forecast records to `backups/` on the server. Copy them to your own computer now and then, because a backup on the same machine doesn't survive losing it:
+
+  ```powershell
+  scp "USER@SERVER:pitchpredict/backups/*.tar.gz" .
+  ```
+
+- **Restore a backup** on a new server, before the first refresh:
+
+  ```bash
+  docker compose run --rm -T refresh tar xz -C reports/predictions < backups/FILE.tar.gz
+  ```
+
+- **Update the code:**
+
+  ```bash
+  git pull && docker compose build && docker compose --profile public up -d
+  ```
+
+- **Never run** `docker compose down -v`: the `-v` deletes the data, the models and every forecast record.
+- **Use one scheduler.** Leave the GitHub forecast workflow off, or there will be two separate sets of records.
+
+### Still for the owner to decide
+
+1. **Data terms.** FPL Core Insights has no license file, so its raw files must not be published. The dashboard shows only derived numbers. Football-Data asks to be credited. Check both sources' terms before sharing the address.
+2. **Interim scores.** The image leaves out the v1-against-v2 comparison, but the Prediction log tab still shows v1's running average.

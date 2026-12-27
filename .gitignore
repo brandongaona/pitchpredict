@@ -244,3 +244,6 @@ reports/predictions/last_refresh.json
 
 # Working copy of the prediction-records branch (scripts/record_store.sh)
 .record-store/
+
+# Server backups of forecast records
+backups/
