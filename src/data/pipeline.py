@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+from collections.abc import Callable
 
 import pandas as pd
 
@@ -37,8 +38,16 @@ def _save(df: pd.DataFrame, name: str, *, folder: str, csv: bool = False) -> Non
         df.to_csv(out_dir / f"{name}.csv", index=False)
 
 
-def run(skip_download: bool = False, force_download: bool = False) -> dict:
-    """Run the full Phase 1 pipeline and return the summary dict."""
+def run(
+    skip_download: bool = False,
+    force_download: bool = False,
+    check: Callable[[pd.DataFrame, pd.DataFrame], None] | None = None,
+) -> dict:
+    """Run the full Phase 1 pipeline and return the summary dict.
+
+    ``check(matches, fixtures)`` may raise to reject the new tables. It runs
+    before the processed tables are replaced, so the last good ones survive.
+    """
     if not skip_download:
         download_all(force=force_download)
 
@@ -54,6 +63,9 @@ def run(skip_download: bool = False, force_download: bool = False) -> dict:
         raise ValueError(f"{len(duplicates)} duplicate match rows:\n{duplicates.head()}")
     if fixtures["match_id"].isin(matches["match_id"]).any():
         raise ValueError("A fixture is listed both as completed and upcoming")
+
+    if check is not None:
+        check(matches, fixtures)
 
     kaggle = load_kaggle()
     kaggle_check = cross_check(matches, kaggle) if kaggle is not None else None

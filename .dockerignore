@@ -1,0 +1,13 @@
+# Allow-list: anything not named here stays out of the image, so raw data,
+# trained models, secrets and interim test scores can't be included by mistake.
+*
+!requirements-app.txt
+!config.yaml
+!.streamlit/config.toml
+!src/**
+!data/raw/download_manifest.json
+!reports/models/*.csv
+!reports/forward/forward_protocol.json
+!reports/predictions/prediction_log.csv
+!reports/predictions/records/**
+**/__pycache__

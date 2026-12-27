@@ -6,6 +6,7 @@ from streamlit.testing.v1 import AppTest
 from src.config import PROJECT_ROOT
 from src.dashboard import data
 from src.models.estimators import build_model
+from src.predict import records
 
 
 def _artifact(n=300, seed=0):
@@ -73,7 +74,7 @@ def test_track_record_scores_only_played_matches(tmp_path, monkeypatch):
             "p_home": [0.5, 0.4],
         }
     ).to_csv(tmp_path / "predictions" / "prediction_log.csv", index=False)
-    monkeypatch.setattr(data, "REPORTS", tmp_path)
+    monkeypatch.setattr(records, "PREDICTIONS_DIR", tmp_path / "predictions")
     matches = pd.DataFrame({"match_id": ["m1"], "target": [2]})
     out = data.prediction_track_record(matches)
     assert out.loc[0, "log_loss"] == pytest.approx(-np.log(0.5))

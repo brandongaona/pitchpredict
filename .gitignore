@@ -238,3 +238,9 @@ models/*
 
 # Claude Code local tooling
 .claude/
+
+# Outcome of the latest scheduled refresh (rewritten every run)
+reports/predictions/last_refresh.json
+
+# Working copy of the prediction-records branch (scripts/record_store.sh)
+.record-store/

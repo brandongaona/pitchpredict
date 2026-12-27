@@ -17,6 +17,7 @@ from plotly.subplots import make_subplots  # noqa: E402
 
 from src.dashboard import data  # noqa: E402
 from src.features.build import StaleFeaturesError, assert_features_current  # noqa: E402
+from src.predict.engine import ModelIntegrityError  # noqa: E402
 
 # Colours: validated categorical slots 1-3 (identity), one sequential blue
 # ramp (magnitude), recessive greys for chrome. Text never uses series colours.
@@ -71,19 +72,67 @@ def predictions():
     return data.upcoming_predictions(fixtures)
 
 
+def stop(message: str, commands: str) -> None:
+    """Explain what is wrong and how to fix it, instead of a traceback."""
+    st.title("PitchPredict")
+    st.error(message)
+    st.code(commands, language="bash")
+    st.stop()
+
+
+REBUILD = "python -m src.data.pipeline\npython -m src.features.build"
+
 try:
     fixtures, matches = load()
-except StaleFeaturesError as exc:
-    st.error(str(exc))
-    st.stop()
+except FileNotFoundError:
+    stop("No match data here yet. Build it once with:", REBUILD)
+except StaleFeaturesError:
+    stop("The features are older than the match data. Rebuild them with:", REBUILD)
+
+try:
+    preds, artifact = predictions()
+except FileNotFoundError:
+    stop(
+        "The production model file is missing. Restore it with:",
+        "python -m src.predict.production --restore",
+    )
+except ModelIntegrityError:
+    stop(
+        "The production model file was altered, so predictions are switched off. "
+        "Put the registered file back, or delete the altered one and run:",
+        "python -m src.predict.production --restore",
+    )
+
 fresh = data.freshness(matches)
+versions = data.model_versions()
+status = data.data_status(fixtures)
+current = versions.iloc[0]
+oldest = max(status["age_hours"].values())
 
 st.title("PitchPredict")
 st.caption(
-    f"Premier League outcome probabilities · model `{data.primary_model_name()}` · "
-    f"latest result in data: {fresh['latest_result']:%d %b %Y} · "
-    f"data built {pd.Timestamp(fresh['built_at_utc']):%d %b %Y %H:%M} UTC"
+    f"Premier League outcome probabilities · model `{current['model']}` "
+    f"(version `{current['version']}`, frozen {pd.Timestamp(current['registered']):%d %b %Y}) · "
+    f"latest result {fresh['latest_result']:%d %b %Y} · "
+    f"data checked {'under 1' if oldest < 1 else f'{oldest:.0f}'} h ago"
 )
+for message in status["warnings"]:
+    st.warning(message)
+with st.expander("Data and model status"):
+    st.dataframe(
+        versions,
+        hide_index=True,
+        column_config={
+            "model": "Model",
+            "role": "Role",
+            "version": "Version",
+            "registered": "Registered",
+            "file": "File check",
+        },
+    )
+    ages = " · ".join(f"{name}: {hours:.0f} h ago" for name, hours in status["age_hours"].items())
+    built = pd.Timestamp(fresh["built_at_utc"])
+    st.caption(f"Downloaded: {ages} · features built {built:%d %b %Y %H:%M} UTC")
 
 tab_next, tab_teams, tab_perf, tab_forward, tab_log, tab_about = st.tabs(
     [
@@ -98,7 +147,6 @@ tab_next, tab_teams, tab_perf, tab_forward, tab_log, tab_about = st.tabs(
 
 # ---------------------------------------------------------- next matches -- #
 with tab_next:
-    preds, artifact = predictions()
     if preds.empty:
         st.info(
             "No fixtures to predict right now. Refresh the data "
@@ -281,7 +329,7 @@ with tab_teams:
         if team not in slots:
             slots[team] = next(i for i in range(4) if i not in slots.values())
     seasons = sorted(history["season"].unique())
-    first = st.select_slider("From season", seasons, value=seasons[-6])
+    first = st.select_slider("From season", seasons, value=seasons[-min(6, len(seasons))])
     line = go.Figure()
     for team in picked:
         h = history[(history["team"] == team) & (history["season"] >= first)]
@@ -424,8 +472,8 @@ with tab_perf:
 
 # ---------------------------------------------------------- forward test -- #
 with tab_forward:
-    status = data.forward_status(matches)
-    proto = status["protocol"]
+    forward = data.forward_status(matches)
+    proto = forward["protocol"]
     st.subheader("2026-27 forward test")
     st.markdown(
         f"Registered **{pd.Timestamp(proto['registered_at_utc']):%d %b %Y}**, before any "
@@ -433,15 +481,15 @@ with tab_forward:
         f"draw correction, ρ = {proto['models']['poisson_v2']['rho']:.3f}). "
         "v2 replaces v1 at season end only if it is better with a 95% interval below zero."
     )
-    done = status["completed"]
+    done = forward["completed"]
     st.progress(min(done / 380, 1.0), text=f"{done} of 380 matches played")
-    if status["history"] is None:
+    if forward["history"] is None:
         st.info(
             "Not scored yet. Run `python -m src.predict.forward_eval` to produce an "
             "interim report. Interim looks are allowed but change nothing."
         )
     else:
-        h = status["history"]
+        h = forward["history"]
         last = h.iloc[-1]
         f1, f2, f3 = st.columns(3)
         f1.metric("Status", last["status"])
@@ -454,19 +502,20 @@ with tab_log:
     record = data.prediction_track_record(matches)
     st.subheader("Prediction log")
     st.caption(
-        "Every prediction made by `python -m src.predict.predict`, with the time it was "
-        "made. Results and per-match log loss appear once matches are played."
+        "The last forecast before kickoff for each match and model, with the time it was "
+        "made. Earlier forecasts are kept too. Results appear once matches are played."
     )
     if record.empty:
         st.info("No predictions logged yet.")
     else:
-        played = record["log_loss"].notna()
+        production = record["model"] == data.primary_model_name()
+        played = production & record["log_loss"].notna()
         p1, p2 = st.columns(2)
-        p1.metric("Predictions logged", len(record))
+        p1.metric("Matches forecast", record["match_id"].nunique())
         p2.metric(
             "Mean log loss so far",
             f"{record.loc[played, 'log_loss'].mean():.3f}" if played.any() else "–",
-            help="Average over logged predictions whose match has been played.",
+            help="Production model only, over forecast matches that have been played.",
         )
         st.dataframe(
             record[

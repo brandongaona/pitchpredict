@@ -214,4 +214,4 @@ python -m src.predict.forward_eval           # interim/final forward-test report
 python -m src.predict.production             # freeze + register (once; --force to redo)
 ```
 
-**The engine predicts only each team's next fixture.** A later fixture's Elo, form, rest-day and congestion features would ignore the match in between. Every prediction is appended, with the time it was made, to `reports/predictions/prediction_log.csv`, an audit trail showing the predictions existed before kickoff.
+**The engine predicts only each team's next fixture.** A later fixture's Elo, form, rest-day and congestion features would ignore the match in between. Every new forecast is written once to `reports/predictions/records/`, an audit trail showing it existed before kickoff (format: [deployment guide](deployment.md#forecast-records)). `prediction_log.csv` holds the forecasts made before that format and is no longer written.

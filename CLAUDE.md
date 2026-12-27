@@ -16,6 +16,8 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - Restore frozen models on a new machine: `python -m src.predict.production --restore`
 - Models: `python -m src.models.train`
 - Predict: `python -m src.predict.predict`; forward test: `python -m src.predict.forward_eval`
+- Scheduled refresh (download, check, features, forecast): `python -m src.predict.refresh`
+- Lint: `python -m ruff check .` and `python -m ruff format .`
 - Dashboard: `streamlit run src/dashboard/app.py`
 - Tests: `python -m pytest -q`
 - Run modules from the repo root with `python -m src....`. Imports use the `src.` prefix.
@@ -25,6 +27,9 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - **No leakage:** a match's features may only use data from strictly before its kickoff. When `kickoff_time_known` is false, treat all matches on the same date as simultaneous. Never use a match's own stats, result or final standings as its features. The `fpl_*_elo` columns are not safe features.
 - **Never shuffle** match data. Splits are chronological. The Phase 4 test set (2024-25, 2025-26) was never used for tuning, calibration or feature selection before its one-time evaluation (run 2026-12-18). Since then, by owner decision, it is ordinary training and tuning data, and 2026-27 is the untouched holdout (see Forward test).
 - **Stale features stop everything:** code that reads feature tables must go through `load_model_table` or call `assert_features_current`.
+- **Forecast records are permanent:** write them only through `src/predict/records.py`. Never edit or delete `prediction_log.csv` or anything in `reports/predictions/records/`.
+- **The refresh never trains, restores or scores.** Keep `refresh.py` free of all three.
+- `requirements-app.txt` must stay a subset of `requirements.txt` (the Docker image and scheduled job use it).
 - **Missing stays NA.** Never fill missing statistics with zero.
 - **Team names** go through `src/data/teams.py`. Unknown names must raise an error, never pass through silently.
 - **Source precedence:** Football-Data > FPL Core Insights. Kaggle is used only for cross-checking. Log conflicts; don't silently overwrite.
@@ -47,7 +52,7 @@ Work proceeds in phases (see README). Do not start a phase until the previous on
 - `src/features/feature_sets.py`: every feature must belong to exactly one group
 - `src/models/train.py`: core code must never touch test seasons (`assert_no_test_rows`). Tune with `expanding_folds`; if a best value sits on a grid edge, extend the grid
 - `src/models/test_eval.py`: the ONE-TIME test evaluation. Never run it, or change `reports/models/test_protocol.json`, without the owner's explicit approval. Never tune anything in response to test results
-- `src/predict/`: `production.py` freezes models and registers the forward test, `engine.py` is the single prediction path (hash-checked), `predict.py` predicts each team's next fixture only, `forward_eval.py` scores 2026-27
+- `src/predict/`: `production.py` freezes models and registers the forward test, `engine.py` is the single prediction path (hash-checked), `predict.py` predicts each team's next fixture only, `records.py` writes permanent forecast records, `refresh.py` is the scheduled job, `forward_eval.py` scores 2026-27
 - `src/dashboard/`: `data.py` holds all logic (tested), `app.py` only layout. The dashboard never fits models or scores the forward test
 - `src/models/estimators.py`: always get probabilities via `proba_in_class_order`
-- `docs/data_dictionary.md`, `docs/data_sources.md`, `docs/features.md`, `docs/models.md`, `docs/dashboard.md`, `docs/audit.md`: keep these updated whenever the schema changes
+- `docs/data_dictionary.md`, `docs/data_sources.md`, `docs/features.md`, `docs/models.md`, `docs/dashboard.md`, `docs/deployment.md`, `docs/audit.md`: keep these updated whenever the schema changes

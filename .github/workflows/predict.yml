@@ -1,0 +1,53 @@
+name: Scheduled forecasts
+
+# Off until the owner turns it on: repository variable ENABLE_FORECASTS = true.
+# Needs the secrets POISSON_V1_B64 and POISSON_V2_B64 (docs/deployment.md).
+# It never trains or restores a model, never scores a played match, and uploads
+# no raw data. GitHub emails the owner when a run fails.
+on:
+  schedule:
+    - cron: "17 9 * * *"    # daily, before the earliest kickoffs
+  workflow_dispatch:
+
+permissions:
+  contents: write           # to push the prediction-records branch only
+
+concurrency:
+  group: scheduled-forecasts
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: vars.ENABLE_FORECASTS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-app.txt
+      - run: pip install -r requirements-app.txt
+      - name: Put the registered models in place (their hashes are checked on load)
+        env:
+          V1: ${{ secrets.POISSON_V1_B64 }}
+          V2: ${{ secrets.POISSON_V2_B64 }}
+        run: |
+          if [ -z "$V1" ] || [ -z "$V2" ]; then
+            echo "::error::Model secrets are missing, see docs/deployment.md"
+            exit 1
+          fi
+          mkdir -p models/production
+          echo "$V1" | base64 --decode > models/production/poisson_v1.joblib
+          echo "$V2" | base64 --decode > models/production/poisson_v2.joblib
+      - name: Load earlier forecasts
+        run: |
+          git config --global user.name "pitchpredict-bot"
+          git config --global user.email "actions@users.noreply.github.com"
+          bash scripts/record_store.sh load
+      - id: refresh
+        run: python -m src.predict.refresh
+      - name: Store new forecasts and the run status
+        if: always() && steps.refresh.outcome != 'skipped'
+        run: bash scripts/record_store.sh save

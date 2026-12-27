@@ -6,9 +6,8 @@ Refresh data first so features include the latest results:
     python -m src.features.build
     python -m src.predict.predict [--days 10] [--model poisson_v1]
 
-Writes reports/predictions/predictions_<date>.csv and appends every
-prediction, with the time it was made, to reports/predictions/prediction_log.csv
-(an audit trail showing predictions existed before kickoff).
+New forecasts are written once to reports/predictions/records/ and never changed
+(see src/predict/records.py). Re-running with the same information adds nothing.
 
 Only each team's NEXT fixture is predicted (within ``production.max_days_ahead``
 days): features for a later fixture would ignore the match in between.
@@ -24,12 +23,10 @@ import pandas as pd
 
 from src.config import load_config, project_path, setup_logging
 from src.features.build import assert_features_current
-from src.models.data import data_timestamp
-from src.predict.engine import load_production_model, predict_matches
+from src.predict.engine import load_production_model
+from src.predict.records import build_records, save_records
 
 logger = logging.getLogger(__name__)
-
-OUT_DIR = project_path("reports") / "predictions"
 
 
 def next_match_per_team(fixtures: pd.DataFrame, now: pd.Timestamp, days: int) -> pd.DataFrame:
@@ -75,18 +72,9 @@ def main() -> None:
     if window.empty:
         logger.info("No fixtures in the next %d days", args.days)
         return
-    preds = predict_matches(load_production_model(args.model), window)
-    preds.insert(0, "predicted_at_utc", now.isoformat(timespec="seconds"))
-    preds["data_built_at_utc"] = data_timestamp()
-
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    preds.drop(columns=["target"], errors="ignore").to_csv(
-        OUT_DIR / f"predictions_{now:%Y%m%d}.csv", index=False
-    )
-    log = OUT_DIR / "prediction_log.csv"
-    preds.drop(columns=["target"], errors="ignore").to_csv(
-        log, mode="a", header=not log.exists(), index=False
-    )
+    preds = build_records(load_production_model(args.model), window, now)
+    saved = save_records(preds, now)
+    logger.info("%d new forecasts recorded, %d unchanged", len(saved), len(preds) - len(saved))
 
     show = preds[
         [

@@ -173,8 +173,8 @@ def assert_features_current() -> None:
         )
 
 
-def main() -> None:
-    setup_logging()
+def build_and_save() -> None:
+    """Rebuild every feature table from the current match tables."""
     processed = project_path("processed")
     matches = pd.read_parquet(processed / "matches.parquet")
     fixtures = pd.read_parquet(processed / "fixtures_upcoming.parquet")
@@ -220,6 +220,11 @@ def _top_elo(features: pd.DataFrame) -> list[tuple[str, float]]:
     return [
         (t, round(float(r), 1)) for t, r in ratings.sort_values(ascending=False).head(5).items()
     ]
+
+
+def main() -> None:
+    setup_logging()
+    build_and_save()
 
 
 if __name__ == "__main__":

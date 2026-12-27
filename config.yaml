@@ -163,3 +163,12 @@ production:
     # (reports/models/test_results.json). 2026-27 is never a tuning season.
     tune_seasons: [2018, 2025]
     halflife_days_grid: [365, 730, 1460, 2920, null]   # null = no decay
+  # Scheduled refresh (src/predict/refresh.py). It stops, keeping the last good
+  # tables and forecasts, when any of these limits is broken.
+  refresh:
+    models: [poisson_v1, poisson_v2]   # both frozen models are recorded before kickoff
+    max_source_age_hours: 24           # current-season files must be this recent
+    # A few unplayed past fixtures are normal (postponed, date not updated yet).
+    # More than this many, this long after kickoff, means a source has stalled.
+    overdue_after_hours: 72
+    max_overdue_fixtures: 2

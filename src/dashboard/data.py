@@ -14,10 +14,12 @@ from datetime import UTC, datetime
 import numpy as np
 import pandas as pd
 
-from src.config import load_config, project_path
+from src.config import PROJECT_ROOT, load_config, project_path
 from src.predict.engine import load_production_model, predict_matches
 from src.predict.predict import next_match_per_team
-from src.predict.production import FORWARD_DIR, PROTOCOL_PATH
+from src.predict.production import FORWARD_DIR, PROTOCOL_PATH, restored_hashes, sha256
+from src.predict.records import PREDICTIONS_DIR, load_records, source_metadata
+from src.predict.refresh import overdue_fixtures
 
 REPORTS = project_path("reports")
 PROCESSED = project_path("processed")
@@ -43,6 +45,59 @@ def freshness(matches: pd.DataFrame) -> dict:
         "built_at_utc": schema["built_at_utc"],
         "latest_result": pd.to_datetime(matches["match_date"]).max(),
     }
+
+
+def model_versions() -> pd.DataFrame:
+    """The frozen models, and whether each file here is the registered one."""
+    protocol = json.loads(PROTOCOL_PATH.read_text(encoding="utf-8"))
+    roles = {primary_model_name(): "Production", "poisson_v2": "Challenger"}
+    rows = []
+    for name, role in roles.items():
+        entry = protocol["models"][name]
+        path = PROJECT_ROOT / entry["file"]
+        if not path.exists():
+            state = "missing"
+        elif sha256(path) == entry["sha256"]:
+            state = "registered file"
+        elif sha256(path) == restored_hashes().get(name):
+            state = "restored, same predictions"
+        else:
+            state = "ALTERED"
+        rows.append(
+            {
+                "model": name,
+                "role": role,
+                "version": entry["sha256"][:8],
+                "registered": protocol["registered_at_utc"][:10],
+                "file": state,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def data_status(fixtures: pd.DataFrame, now: pd.Timestamp | None = None) -> dict:
+    """How fresh the data is, and plain-language warnings if it isn't."""
+    now = now or pd.Timestamp(datetime.now(UTC))
+    limit = load_config()["production"]["refresh"]["max_source_age_hours"]
+    warnings, ages = [], {}
+    meta = source_metadata()
+    for key, name in (("football_data", "Football-Data"), ("fpl", "FPL Core Insights")):
+        hours = (now - pd.Timestamp(meta[f"{key}_downloaded_at_utc"])).total_seconds() / 3600
+        ages[name] = hours
+        if hours > limit:
+            warnings.append(f"{name} data is {hours / 24:.1f} days old, so results may be missing.")
+    overdue = overdue_fixtures(fixtures, now)
+    if len(overdue):
+        names = ", ".join(overdue["home_team"] + " v " + overdue["away_team"])
+        warnings.append(f"No result yet for {names}: postponed, or not published.")
+    path = PREDICTIONS_DIR / "last_refresh.json"
+    last = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    if last and last["status"] == "failed":
+        warnings.append(
+            f"The last refresh ({last['started_at_utc'][:16].replace('T', ' ')} UTC) failed. "
+            "These are the last good data."
+        )
+    return {"age_hours": ages, "warnings": warnings, "last_refresh": last}
 
 
 def upcoming_predictions(
@@ -129,22 +184,28 @@ def forward_status(matches: pd.DataFrame) -> dict:
 
 
 def prediction_track_record(matches: pd.DataFrame) -> pd.DataFrame:
-    """The prediction log joined to results once the matches are played.
+    """Every match's last pre-kickoff forecast per model, joined to its result.
 
-    Re-running the predictor logs a match again, so only the last prediction
-    per match and model counts; otherwise re-runs would be scored twice.
+    A match can be forecast more than once as new results arrive or it is
+    postponed. Only the final forecast before the ACTUAL kickoff counts here.
+    This is a display rule: the registered forward test does not use the log.
     """
-    log_path = REPORTS / "predictions" / "prediction_log.csv"
-    if not log_path.exists():
+    log = load_records()
+    if log.empty:
         return pd.DataFrame()
-    log = (
-        pd.read_csv(log_path)
-        .sort_values("predicted_at_utc", kind="stable")
+    columns = [c for c in ("match_id", "target", "kickoff_utc") if c in matches]
+    played_matches = matches[columns].rename(
+        columns={"target": "outcome", "kickoff_utc": "actual_kickoff_utc"}
+    )
+    out = log.merge(played_matches, on="match_id", how="left")
+    if "actual_kickoff_utc" in out:
+        late = pd.to_datetime(out["predicted_at_utc"], utc=True) >= out["actual_kickoff_utc"]
+        out = out[~late]
+    out = (
+        out.sort_values("predicted_at_utc", kind="stable")
         .drop_duplicates(["match_id", "model"], keep="last")
         .reset_index(drop=True)
     )
-    results = matches[["match_id", "target"]].rename(columns={"target": "outcome"})
-    out = log.merge(results, on="match_id", how="left")
     played = out["outcome"].notna()
     probs = out[["p_away", "p_draw", "p_home"]].to_numpy()
     idx = out.loc[played, "outcome"].astype(int).to_numpy()

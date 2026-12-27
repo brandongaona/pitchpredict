@@ -6,7 +6,7 @@ streamlit run src/dashboard/app.py
 
 The dashboard opens at http://localhost:8501. It reads files the pipeline has already produced and never fits a model. Predictions go through the same hash-checked engine as `python -m src.predict.predict`. To show the latest results, refresh the data first with `python -m src.data.pipeline` and `python -m src.features.build`.
 
-If the features are out of date, the app shows an error instead of old numbers.
+If data or models are missing, out of date or altered, the app says what is wrong and which command fixes it. The header shows the model version and data age, and "Data and model status" shows whether each model file is the registered one. Warnings appear when a source is more than 24 hours old, a past match has no result after 72 hours, or the last scheduled refresh failed.
 
 | Tab | Shows |
 |---|---|
@@ -14,7 +14,7 @@ If the features are out of date, the app shows an error instead of old numbers.
 | Team ratings | Current Elo for all 20 clubs, and rating history for up to 4 clubs |
 | Model performance | Test-set headline numbers, every model before and on the test seasons, and reliability (calibration) charts |
 | Forward test | The 2026-27 registration and progress. Scores appear only after `python -m src.predict.forward_eval` has been run; the dashboard never scores the forward test itself |
-| Prediction log | Every logged prediction, with the result and per-match log loss once the match is played |
+| Prediction log | The last forecast before kickoff for each match and model, with the result and log loss once played. The average covers the production model only |
 | How it works | A short methodology summary |
 
 Code layout:

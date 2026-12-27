@@ -1,0 +1,36 @@
+# docker compose run --rm setup      once: download data, build features, restore models
+# docker compose up -d dashboard     http://localhost:8501
+# docker compose run --rm refresh    new results and forecasts (schedule this daily)
+x-app: &app
+  build: .
+  image: pitchpredict
+  volumes:
+    - data:/app/data
+    - models:/app/models
+    - predictions:/app/reports/predictions
+
+services:
+  setup:
+    <<: *app
+    profiles: [tools]
+    healthcheck: { disable: true }
+    command: >
+      sh -c "python -m src.data.pipeline &&
+             python -m src.features.build &&
+             python -m src.predict.production --restore"
+
+  refresh:
+    <<: *app
+    profiles: [tools]
+    healthcheck: { disable: true }
+    command: python -m src.predict.refresh
+
+  dashboard:
+    <<: *app
+    ports: ["127.0.0.1:8501:8501"]   # local only; put a TLS proxy in front to publish it
+    restart: unless-stopped
+
+volumes:
+  data:
+  models:
+  predictions:

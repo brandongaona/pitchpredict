@@ -15,7 +15,7 @@ from src.models import evaluate
 from src.models.calibration import ece_noise_test
 from src.models.estimators import build_model
 from src.models.train import gameweek_fold
-from src.predict import engine, forward_eval, production
+from src.predict import engine, forward_eval, production, records
 
 
 # --------------------------------------------------------- stale features -- #
@@ -106,7 +106,7 @@ def test_rerunning_the_predictor_does_not_double_count_a_match(tmp_path, monkeyp
             "p_home": [0.6, 0.4, 0.8],
         }
     ).to_csv(tmp_path / "predictions" / "prediction_log.csv", index=False)
-    monkeypatch.setattr(dashboard_data, "REPORTS", tmp_path)
+    monkeypatch.setattr(records, "PREDICTIONS_DIR", tmp_path / "predictions")
     out = dashboard_data.prediction_track_record(pd.DataFrame({"match_id": ["m1"], "target": [2]}))
     assert out.groupby("model").size().to_dict() == {"v1": 1, "v2": 1}
     assert out.set_index("model").loc["v1", "p_home"] == 0.6  # the latest one

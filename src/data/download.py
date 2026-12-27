@@ -115,8 +115,14 @@ def fetch_to_file(
         return DownloadResult(path, url, "failed", f"HTTP {response.status_code}")
 
     content = response.content
+    # An error page served with status 200 must not replace a good file.
+    if not content.strip() or content.lstrip()[:1] == b"<":
+        return DownloadResult(path, url, "failed", "empty or HTML response")
+
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(content)
+    partial = path.with_name(path.name + ".part")
+    partial.write_bytes(content)
+    partial.replace(path)  # atomic: an interrupted run can't leave half a file
     manifest[_manifest_key(path)] = {
         "url": url,
         "downloaded_at": datetime.now(UTC).isoformat(timespec="seconds"),
