@@ -1,0 +1,31 @@
+name: Frozen model check
+
+# Restores the REAL registered models and checks their prediction fingerprints.
+# It downloads the source data, so it is started by hand and kept out of CI.
+# Nothing is uploaded: raw data and models stay on the runner.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m src.data.pipeline
+      - run: python -m src.features.build
+      - name: Restore (fails unless the registered predictions are reproduced)
+        run: python -m src.predict.production --restore
+      - run: python -m src.predict.forward_eval --dry-run

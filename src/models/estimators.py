@@ -20,7 +20,6 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression, PoissonRegressor
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
-from xgboost import XGBClassifier
 
 from src.config import load_config
 from src.models.data import CLASSES
@@ -187,6 +186,9 @@ def build_model(name: str, params: dict) -> Any:
             )
         )
     if name == "xgboost":
+        # Imported here so that predicting never needs XGBoost installed.
+        from xgboost import XGBClassifier
+
         # XGBoost handles NaN natively (learns a default split direction).
         return SklearnClassifier(
             XGBClassifier(

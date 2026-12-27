@@ -11,6 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
+import requests
 
 from src.data.merge import RESULT_TO_TARGET, make_match_id, result_from_goals
 
@@ -84,3 +85,13 @@ def make_league(seed: int = 0) -> pd.DataFrame:
 @pytest.fixture
 def league() -> pd.DataFrame:
     return make_league()
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """Tests must be deterministic: any real HTTP request fails the test."""
+
+    def blocked(self, method, url, **kwargs):
+        raise RuntimeError(f"Tests must not use the network ({method} {url})")
+
+    monkeypatch.setattr(requests.Session, "request", blocked)
