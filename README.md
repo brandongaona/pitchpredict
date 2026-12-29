@@ -4,6 +4,22 @@
 
 PitchPredict forecasts English Premier League matches as **probabilities**: home win, draw and away win, plus expected goals and the most likely scorelines. It covers the full path from raw data to a dashboard, and it is built so that its reported accuracy can be trusted: features only use information available before kickoff, and the final test was written down in advance and run once.
 
+## Dashboard
+
+**Upcoming matches**, forecast by the frozen production model (captured 29 December 2026):
+
+![Win, draw and loss probabilities for each club's next match](docs/images/next-matches.jpg)
+
+**One match in detail:** expected goals and the chance of every scoreline.
+
+![Scoreline probability grid and most likely scores for Hull v Leeds](docs/images/match-detail.jpg)
+
+**Model performance:** every model against the bookmakers, before and on the test seasons.
+
+![Log loss of each model on 2018-24 and on the 2024-26 test](docs/images/model-performance.jpg)
+
+To run it yourself, see [Installation](#installation).
+
 ## Results
 
 Three kinds of evidence appear in this project, and they aren't equally strong:
