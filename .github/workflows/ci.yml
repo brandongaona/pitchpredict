@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false        # show every platform's result
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]   # ARM: Oracle's free servers
         python: ["3.13"]
         include:
           - os: ubuntu-latest

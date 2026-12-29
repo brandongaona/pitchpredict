@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]   # ARM: Oracle's free servers
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
